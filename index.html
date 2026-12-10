@@ -12700,7 +12700,7 @@ const REPORT_NET_SHARE=0.88;
 let REPORT_SELECTED=null;
 let REPORT_START='';
 let REPORT_END='';
-function reportUsd(n){ return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function reportUsd(n){ const v=Number(n||0); return (v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function reportClean(t){ return String(t==null?'':t).normalize('NFC').replace(/[^\x20-\x7E -ÿ–—‘’“”]/g,'?'); }
 function reportCompute(ids,start,end,state){
   const ST=state||STATE;
@@ -12733,8 +12733,18 @@ function reportCompute(ids,start,end,state){
     gross=Math.round(gross*100)/100;
     rows.push({name:p.name,isBundle:!!p.isBundle,units:Math.round(units),gross,net:Math.round(gross*REPORT_NET_SHARE*100)/100,estimated});
   });
+  // From 2026 on the units come straight from the daily CSV data, so nothing is marked as estimated.
+  if(start>='2026-01-01') rows.forEach(r=>{ r.estimated=false; });
+  const idSet=new Set(ids), perDay={};
+  ST.revenue.forEach(r=>{ if(idSet.has(r.productId)&&r.date>=start&&r.date<=end) perDay[r.date]=(perDay[r.date]||0)+(Number(r.amount)||0); });
+  const daySeries=[];
+  for(let t=Date.parse(start+'T00:00:00Z'),e=Date.parse(end+'T00:00:00Z');t<=e;t+=864e5){
+    const date=new Date(t).toISOString().slice(0,10);
+    const g=Math.round((perDay[date]||0)*100)/100;
+    daySeries.push({date,gross:g,net:Math.round(g*REPORT_NET_SHARE*100)/100});
+  }
   const totalGross=Math.round(rows.reduce((a,r)=>a+r.gross,0)*100)/100;
-  return {rows,totalUnits:rows.reduce((a,r)=>a+r.units,0),totalGross,totalNet:Math.round(totalGross*REPORT_NET_SHARE*100)/100,estimated:rows.some(r=>r.estimated)};
+  return {rows,daily:daySeries,totalUnits:rows.reduce((a,r)=>a+r.units,0),totalGross,totalNet:Math.round(totalGross*REPORT_NET_SHARE*100)/100,estimated:rows.some(r=>r.estimated)};
 }
 function reportBuildPdf(data,start,end,JsPDF){
   const doc=new JsPDF({unit:'mm',format:'a4'});
@@ -12818,6 +12828,45 @@ function reportBuildPdf(data,start,end,JsPDF){
     if(y+l.length*3.8>H-18){doc.addPage();y=26;}
     doc.text(l,M,y);y+=l.length*3.8+1.5;
   });
+  // ----- Daily breakdown pages (every day of the period) -----
+  doc.addPage();
+  let dy=28;
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('DAILY BREAKDOWN',M,dy);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);
+  dy+=7;doc.text(fmtDate(start)+'  \u2013  '+fmtDate(end)+'  \u00b7  gross revenue per day in USD',M,dy);
+  const inc=doc.splitTextToSize('Included: '+data.rows.map(r=>reportClean(r.name)).join(', '),R-M);
+  dy+=5;doc.setFontSize(8);doc.text(inc.slice(0,3),M,dy);dy+=Math.min(inc.length,3)*3.8+5;
+  const dc={date:M+2,gross:M+112,net:R-2};
+  const dHeader=()=>{
+    doc.setFont('helvetica','bold');doc.setFontSize(8.5);
+    doc.text('DATE',dc.date,dy);
+    doc.text('GROSS (USD)',dc.gross,dy,{align:'right'});
+    doc.text('NET 88% (USD)',dc.net,dy,{align:'right'});
+    doc.setLineWidth(0.5);doc.line(M,dy+2.2,R,dy+2.2);
+    dy+=8;
+  };
+  dHeader();
+  doc.setFontSize(9);
+  data.daily.forEach(d=>{
+    if(dy+6>H-24){ doc.addPage(); dy=26; dHeader(); doc.setFontSize(9); }
+    doc.setFont('helvetica','normal');
+    doc.text(new Date(d.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),dc.date,dy);
+    if(Math.abs(d.gross)>=0.005){
+      doc.text(reportUsd(d.gross),dc.gross,dy,{align:'right'});
+      doc.text(reportUsd(d.net),dc.net,dy,{align:'right'});
+    }
+    doc.setLineWidth(0.1);doc.setDrawColor(190);doc.line(M,dy+1.8,R,dy+1.8);doc.setDrawColor(0);
+    dy+=6;
+  });
+  if(dy+14>H-24){ doc.addPage(); dy=26; }
+  dy+=2;
+  doc.setLineWidth(0.5);doc.line(M,dy-3.5,R,dy-3.5);
+  doc.setFont('helvetica','bold');doc.setFontSize(10);
+  doc.text('TOTAL',dc.date,dy+2);
+  doc.text(reportUsd(data.totalGross),dc.gross,dy+2,{align:'right'});
+  doc.text(reportUsd(data.totalNet),dc.net,dy+2,{align:'right'});
+  doc.setLineWidth(0.2);doc.line(M,dy+5,R,dy+5);doc.line(M,dy+6.2,R,dy+6.2);
+
   const pages=doc.getNumberOfPages();
   for(let i=1;i<=pages;i++){
     doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(0);
