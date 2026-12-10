@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root{
     --bg:#12151B;
@@ -185,6 +186,25 @@
   .motivation-deadline-metric:hover .motivation-deadline-remove{opacity:.8;}
   .motivation-deadline-remove:hover{color:#E2725B;opacity:1;}
   @media(max-width:700px){.motivation-metrics{grid-template-columns:1fr !important;}}
+
+  .rp-backdrop{position:fixed;inset:0;z-index:2100;background:rgba(5,7,11,.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px;}
+  .rp-modal{width:min(760px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:24px 26px;box-shadow:0 24px 70px rgba(0,0,0,.55);}
+  .rp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px;}
+  .rp-head h3{margin:0 0 4px;font-size:20px;color:var(--text);}
+  .rp-head p{margin:0;font-size:12.5px;color:var(--muted);}
+  .rp-label{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;}
+  .rp-label button{background:none;border:none;color:var(--gold);font:600 11.5px 'Inter',sans-serif;cursor:pointer;margin-left:10px;padding:0;text-transform:none;letter-spacing:0;}
+  .rp-dates{display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+  .rp-dates label{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);}
+  .rp-dates input{width:auto;}
+  .rp-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .rp-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;}
+  .rp-preview div{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:11px 14px;}
+  .rp-preview span{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
+  .rp-preview strong{display:block;font-size:19px;margin-top:4px;color:var(--text);}
+  .rp-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;align-items:center;}
+  .rp-error{color:#E2725B;font-size:12.5px;margin-right:auto;}
+  @media(max-width:640px){.rp-preview{grid-template-columns:1fr;}}
 
   .kpi-strip{
     display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
@@ -12674,6 +12694,217 @@ function renderWorkHistoryOverlay(statusMsg){
   const sc=ov.querySelector('#whScroll'); if(sc) sc.scrollLeft=sc.scrollWidth;
 }
 
+
+/* ---------- PDF sales report ---------- */
+const REPORT_NET_SHARE=0.88;
+let REPORT_SELECTED=null;
+let REPORT_START='';
+let REPORT_END='';
+function reportUsd(n){ return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function reportClean(t){ return String(t==null?'':t).normalize('NFC').replace(/[^\x20-\x7E -ÿ–—‘’“”]/g,'?'); }
+function reportCompute(ids,start,end,state){
+  const ST=state||STATE;
+  const daily=ST.unitsDaily||{};
+  const rows=[];
+  ids.forEach(pid=>{
+    const p=ST.products.find(x=>x.id===pid); if(!p) return;
+    let gross=0; const monthRev={};
+    ST.revenue.forEach(r=>{
+      if(r.productId!==pid) return;
+      const a=Number(r.amount)||0, m=r.date.slice(0,7);
+      const o=monthRev[m]||(monthRev[m]={all:0,inr:0}); o.all+=a;
+      if(r.date>=start&&r.date<=end){ gross+=a; o.inr+=a; }
+    });
+    let units=0, estimated=false; const dailyMonths=new Set();
+    Object.entries(daily).forEach(([k,v])=>{
+      const i=k.indexOf('||'); if(k.slice(i+2)!==pid) return;
+      const d=k.slice(0,i); dailyMonths.add(d.slice(0,7));
+      if(d>=start&&d<=end) units+=Number(v)||0;
+    });
+    (ST.units||[]).forEach(u=>{
+      if(u.productId!==pid||dailyMonths.has(u.yearMonth)) return;
+      const [y,m]=u.yearMonth.split('-').map(Number);
+      const ms=u.yearMonth+'-01', me=u.yearMonth+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0');
+      if(me<start||ms>end) return;
+      if(ms>=start&&me<=end){ units+=Number(u.units)||0; return; }
+      const mr=monthRev[u.yearMonth];
+      if(mr&&mr.all>0&&mr.inr>0){ units+=Number(u.units)*mr.inr/mr.all; estimated=true; }
+    });
+    gross=Math.round(gross*100)/100;
+    rows.push({name:p.name,isBundle:!!p.isBundle,units:Math.round(units),gross,net:Math.round(gross*REPORT_NET_SHARE*100)/100,estimated});
+  });
+  const totalGross=Math.round(rows.reduce((a,r)=>a+r.gross,0)*100)/100;
+  return {rows,totalUnits:rows.reduce((a,r)=>a+r.units,0),totalGross,totalNet:Math.round(totalGross*REPORT_NET_SHARE*100)/100,estimated:rows.some(r=>r.estimated)};
+}
+function reportBuildPdf(data,start,end,JsPDF){
+  const doc=new JsPDF({unit:'mm',format:'a4'});
+  const W=210,H=297,M=20,R=W-M;
+  const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const days=Math.round((new Date(end+'T12:00:00')-new Date(start+'T12:00:00'))/864e5)+1;
+  const now=new Date();
+  const ref='RPT-'+start.replace(/-/g,'')+'-'+end.replace(/-/g,'');
+  doc.setTextColor(0);doc.setDrawColor(0);
+  doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text('SALES REPORT',M,28);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);
+  doc.text('Gross revenue and units sold',M,34);
+  doc.text('Report no. '+ref,R,24,{align:'right'});
+  doc.text('Issued: '+now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),R,29,{align:'right'});
+  doc.setLineWidth(0.8);doc.line(M,38,R,38);doc.setLineWidth(0.2);doc.line(M,39.2,R,39.2);
+
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('REPORTING PERIOD',M,49);
+  doc.setFont('helvetica','normal');doc.setFontSize(14);
+  doc.text(fmtDate(start)+'  –  '+fmtDate(end),M,57);
+  doc.setFontSize(9);doc.text(days+' day'+(days===1?'':'s')+' (both dates inclusive)',M,62);
+
+  // summary box
+  const by=70,bh=26,bw=(R-M)/3;
+  doc.setLineWidth(0.4);doc.rect(M,by,R-M,bh);
+  doc.setLineWidth(0.2);doc.line(M+bw,by,M+bw,by+bh);doc.line(M+2*bw,by,M+2*bw,by+bh);
+  const cells=[['COPIES SOLD',data.totalUnits.toLocaleString('en-US')+(data.estimated?'*':'')],['GROSS REVENUE (USD)',reportUsd(data.totalGross)],['NET AMOUNT – 88% (USD)',reportUsd(data.totalNet)]];
+  cells.forEach((c,i)=>{
+    const x=M+bw*i+bw/2;
+    doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text(c[0],x,by+9,{align:'center'});
+    doc.setFontSize(15);doc.text(c[1],x,by+19,{align:'center'});
+  });
+
+  // table
+  const cols={name:M+2,units:M+104,gross:M+138,net:R-2};
+  const nameW=96;
+  let y=108;
+  const header=()=>{
+    doc.setFont('helvetica','bold');doc.setFontSize(8.5);
+    doc.text('PRODUCT / BUNDLE',cols.name,y);
+    doc.text('COPIES',cols.units,y,{align:'right'});
+    doc.text('GROSS (USD)',cols.gross,y,{align:'right'});
+    doc.text('NET 88% (USD)',cols.net,y,{align:'right'});
+    doc.setLineWidth(0.5);doc.line(M,y+2.2,R,y+2.2);
+    y+=8;
+  };
+  header();
+  doc.setFontSize(9.5);
+  data.rows.forEach(r=>{
+    const label=reportClean(r.name)+(r.isBundle?'  [Bundle]':'');
+    doc.setFont('helvetica','normal');
+    const lines=doc.splitTextToSize(label,nameW);
+    const h=lines.length*4.6+3;
+    if(y+h>H-30){
+      doc.addPage();y=26;header();doc.setFontSize(9.5);
+    }
+    doc.setFont('helvetica','normal');
+    doc.text(lines,cols.name,y);
+    doc.text(r.units.toLocaleString('en-US')+(r.estimated?'*':''),cols.units,y,{align:'right'});
+    doc.text(reportUsd(r.gross),cols.gross,y,{align:'right'});
+    doc.text(reportUsd(r.net),cols.net,y,{align:'right'});
+    doc.setLineWidth(0.1);doc.setDrawColor(150);doc.line(M,y+h-4.2,R,y+h-4.2);doc.setDrawColor(0);
+    y+=h;
+  });
+  if(y+14>H-30){ doc.addPage(); y=26; }
+  y+=1;
+  doc.setLineWidth(0.5);doc.line(M,y-3.5,R,y-3.5);
+  doc.setFont('helvetica','bold');doc.setFontSize(10);
+  doc.text('TOTAL',cols.name,y+2);
+  doc.text(data.totalUnits.toLocaleString('en-US')+(data.estimated?'*':''),cols.units,y+2,{align:'right'});
+  doc.text(reportUsd(data.totalGross),cols.gross,y+2,{align:'right'});
+  doc.text(reportUsd(data.totalNet),cols.net,y+2,{align:'right'});
+  doc.setLineWidth(0.2);doc.line(M,y+5,R,y+5);doc.line(M,y+6.2,R,y+6.2);
+  y+=16;
+  doc.setFont('helvetica','normal');doc.setFontSize(8);
+  const notes=['All amounts are stated in US dollars (USD) and are based on the sales data imported from the marketplace sales reports.',
+    'Gross revenue is the total sales amount before fees. The net amount is 88% of the gross revenue.',
+    'Bundles are listed as separate items and are not split into their component products.'];
+  if(data.estimated) notes.push('* Copies sold for part of this period are estimated from monthly totals, because daily unit data was not available. Re-import the daily sales CSV for exact figures.');
+  notes.forEach(n=>{
+    const l=doc.splitTextToSize(n,R-M);
+    if(y+l.length*3.8>H-18){doc.addPage();y=26;}
+    doc.text(l,M,y);y+=l.length*3.8+1.5;
+  });
+  const pages=doc.getNumberOfPages();
+  for(let i=1;i<=pages;i++){
+    doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(0);
+    doc.setLineWidth(0.2);doc.line(M,H-14,R,H-14);
+    doc.text(ref,M,H-9);
+    doc.text('Page '+i+' of '+pages,R,H-9,{align:'right'});
+  }
+  return doc;
+}
+function reportRangePreset(kind){
+  const t=new Date(); const y=t.getFullYear(), m=t.getMonth();
+  const f=d=>localDateString(d);
+  if(kind==='lastMonth'){ REPORT_START=f(new Date(y,m-1,1)); REPORT_END=f(new Date(y,m,0)); }
+  else if(kind==='thisMonth'){ REPORT_START=f(new Date(y,m,1)); REPORT_END=f(t); }
+  else if(kind==='last30'){ REPORT_END=f(t); REPORT_START=datePlusDays(REPORT_END,-29); }
+  else if(kind==='thisYear'){ REPORT_START=f(new Date(y,0,1)); REPORT_END=f(t); }
+  else if(kind==='all'){ const d=STATE.revenue.map(r=>r.date).sort(); REPORT_START=d[0]||f(t); REPORT_END=f(t); }
+}
+function openSalesReportOverlay(){
+  if(!REPORT_SELECTED) REPORT_SELECTED=new Set(STATE.products.map(p=>p.id));
+  REPORT_SELECTED=new Set([...REPORT_SELECTED].filter(id=>STATE.products.some(p=>p.id===id)));
+  if(!REPORT_START||!REPORT_END) reportRangePreset('lastMonth');
+  let ov=document.getElementById('salesReportOverlay');
+  if(!ov){
+    ov=document.createElement('div'); ov.id='salesReportOverlay'; ov.className='rp-backdrop';
+    ov.addEventListener('mousedown',e=>{ if(e.target===ov) closeSalesReportOverlay(); });
+    document.body.appendChild(ov);
+    document.addEventListener('keydown',reportKey);
+  }
+  renderSalesReportOverlay();
+}
+function reportKey(e){ if(e.key==='Escape') closeSalesReportOverlay(); }
+function closeSalesReportOverlay(){
+  const ov=document.getElementById('salesReportOverlay'); if(ov) ov.remove();
+  document.removeEventListener('keydown',reportKey);
+}
+function renderSalesReportOverlay(){
+  const ov=document.getElementById('salesReportOverlay'); if(!ov) return;
+  const allIds=STATE.products.map(p=>p.id);
+  const chip=p=>`<button type="button" class="bundle-chip${REPORT_SELECTED.has(p.id)?' active':''}" data-rp-chip="${p.id}" data-name="${escapeAttr(p.name)}"><span class="dot" style="background:${colorFor(p.id,allIds)}${bundleDotExtra(p)}"></span>${escapeHtml(shortNameFor(p))}</button>`;
+  const prods=STATE.products.filter(p=>!p.isBundle), bundles=STATE.products.filter(p=>p.isBundle);
+  const pre=(k,t)=>`<button type="button" class="wh-range" data-rp-preset="${k}">${t}</button>`;
+  ov.innerHTML=`<div class="rp-modal" role="dialog" aria-label="PDF sales report">
+    <div class="rp-head"><div><h3>PDF sales report</h3><p>Choose products or bundles and a period. Amounts are always in US dollars.</p></div><button type="button" class="wh-close" id="rpClose" aria-label="Close">×</button></div>
+    <div class="rp-label"><span>Products</span><span><button type="button" data-rp-all="1">Select all</button><button type="button" data-rp-none="1">Clear</button></span></div>
+    <div class="bundle-chip-grid">${prods.map(chip).join('')||'<span class="bundle-history">No products yet.</span>'}</div>
+    ${bundles.length?`<div class="rp-label"><span>Bundles</span></div><div class="bundle-chip-grid">${bundles.map(chip).join('')}</div>`:''}
+    <div class="rp-label"><span>Period</span></div>
+    <div class="rp-dates"><label>Start <input type="date" id="rpStart" value="${REPORT_START}"></label><label>End <input type="date" id="rpEnd" value="${REPORT_END}"></label></div>
+    <div class="rp-presets">${pre('lastMonth','Last month')}${pre('thisMonth','This month')}${pre('last30','Last 30 days')}${pre('thisYear','This year')}${pre('all','All time')}</div>
+    <div class="rp-preview" id="rpPreview"></div>
+    <div class="rp-actions"><span class="rp-error" id="rpError"></span><button type="button" class="btn secondary" id="rpCancel">Cancel</button><button type="button" class="btn primary" id="rpDownload">Download PDF</button></div>
+  </div>`;
+  const update=()=>{
+    const err=ov.querySelector('#rpError'), prev=ov.querySelector('#rpPreview'), btn=ov.querySelector('#rpDownload');
+    let msg='';
+    if(!REPORT_SELECTED.size) msg='Select at least one product or bundle.';
+    else if(!REPORT_START||!REPORT_END) msg='Choose a start and end date.';
+    else if(REPORT_START>REPORT_END) msg='The start date must not be after the end date.';
+    err.textContent=msg; btn.disabled=!!msg;
+    if(msg){ prev.innerHTML=''; return; }
+    const d=reportCompute([...REPORT_SELECTED],REPORT_START,REPORT_END);
+    prev.innerHTML=`<div><span>Copies sold${d.estimated?' (est.)':''}</span><strong>${d.totalUnits.toLocaleString('en-US')}</strong></div><div><span>Gross revenue</span><strong>${reportUsd(d.totalGross)}</strong></div><div><span>Net (88%)</span><strong>${reportUsd(d.totalNet)}</strong></div>`;
+  };
+  ov.querySelector('#rpClose').addEventListener('click',closeSalesReportOverlay);
+  ov.querySelector('#rpCancel').addEventListener('click',closeSalesReportOverlay);
+  ov.querySelectorAll('[data-rp-chip]').forEach(c=>c.addEventListener('click',()=>{
+    const id=c.dataset.rpChip; if(REPORT_SELECTED.has(id)) REPORT_SELECTED.delete(id); else REPORT_SELECTED.add(id);
+    c.classList.toggle('active'); update();
+  }));
+  ov.querySelector('[data-rp-all]').addEventListener('click',()=>{ REPORT_SELECTED=new Set(allIds); renderSalesReportOverlay(); });
+  ov.querySelector('[data-rp-none]').addEventListener('click',()=>{ REPORT_SELECTED=new Set(); renderSalesReportOverlay(); });
+  ov.querySelectorAll('[data-rp-preset]').forEach(b=>b.addEventListener('click',()=>{ reportRangePreset(b.dataset.rpPreset); renderSalesReportOverlay(); }));
+  ov.querySelector('#rpStart').addEventListener('change',e=>{ REPORT_START=e.target.value; update(); });
+  ov.querySelector('#rpEnd').addEventListener('change',e=>{ REPORT_END=e.target.value; update(); });
+  ov.querySelector('#rpDownload').addEventListener('click',()=>{
+    const JsPDF=window.jspdf&&window.jspdf.jsPDF;
+    if(!JsPDF){ ov.querySelector('#rpError').textContent='The PDF library could not be loaded. Check your internet connection and reload the page.'; return; }
+    const d=reportCompute([...REPORT_SELECTED],REPORT_START,REPORT_END);
+    try{
+      reportBuildPdf(d,REPORT_START,REPORT_END,JsPDF).save(`Sales-Report_${REPORT_START}_to_${REPORT_END}.pdf`);
+      showToast('PDF report downloaded');
+    }catch(err){ console.error(err); ov.querySelector('#rpError').textContent='Could not create the PDF.'; }
+  });
+  update();
+}
+
 function dashboardRevenueModeToggleHTML(){
   const isNet=DASHBOARD_REVENUE_MODE==='net';
   return `
@@ -22642,7 +22873,10 @@ function dashboardHTML(){
             ? 'net revenue after marketplace fees combined across the selected products · hover for product breakdown'
             : 'gross revenue before marketplace fees combined across the selected products · hover for product breakdown'}</span>
         </div>
-        ${dashboardRevenueModeToggleHTML()}
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <button type="button" class="btn secondary small" id="openSalesReportBtn">Export PDF report</button>
+          ${dashboardRevenueModeToggleHTML()}
+        </div>
       </div>
       ${timeframeControlHTML('pc', TF_PRODUCT_CHART, granularityToggleHTML(pcDailyAllowed, pcGranularity))}
       <div class="chart-wrap tall"><canvas id="chartMonthlyRevenue"></canvas></div>
@@ -25697,6 +25931,7 @@ function commitImport(){
   const incoming = {}; // key: date||productId -> amount
   const incomingPrices = {}; // key: date||productId -> distinct observed private base/list prices
   const incomingUnits = {}; // key: YYYY-MM||productId -> net units
+  const incomingUnitsDaily = {}; // key: YYYY-MM-DD||productId -> net units
   const incomingProfessional = {}; // key: date||productId -> any professional sale that day
   const incomingRefunds = {}; // key: date||productId -> any refund/return that day
   Object.values(groupedByDayTitle).forEach(g=>{
@@ -25706,6 +25941,7 @@ function commitImport(){
     incoming[key] = (incoming[key]||0) + g.amount;
     const unitKey = g.day.slice(0,7)+'||'+pid;
     incomingUnits[unitKey] = (incomingUnits[unitKey]||0) + (Number(g.units)||0);
+    incomingUnitsDaily[key] = (incomingUnitsDaily[key]||0) + (Number(g.units)||0);
     if(g.hasProfessional) incomingProfessional[key] = true;
     if(g.hasRefund) incomingRefunds[key] = true;
     const observedPrices=Array.isArray(g.basePrices) && g.basePrices.length
@@ -25781,6 +26017,8 @@ function commitImport(){
   });
 
   // Rebuild monthly unit totals from the imported CSV's Net Units column.
+  if(!STATE.unitsDaily || typeof STATE.unitsDaily!=='object' || Array.isArray(STATE.unitsDaily)) STATE.unitsDaily={};
+  Object.entries(incomingUnitsDaily).forEach(([k,v])=>{ STATE.unitsDaily[k]=Math.round(v); });
   const incomingUnitKeys = new Set(Object.keys(incomingUnits));
   STATE.units = STATE.units.filter(u=>!incomingUnitKeys.has(u.yearMonth+'||'+u.productId));
   Object.entries(incomingUnits).forEach(([key,count])=>{
@@ -26452,6 +26690,8 @@ function wireTabEvents(){
     if(ACTIVE_TAB==='dashboard'){
       wireMonthlyPerformanceEvents();
 
+      const openSalesReportBtn=document.getElementById('openSalesReportBtn');
+      if(openSalesReportBtn) openSalesReportBtn.addEventListener('click',openSalesReportOverlay);
       const dashboardRevenueModeToggle=document.getElementById('dashboardRevenueModeToggle');
       if(dashboardRevenueModeToggle){
         dashboardRevenueModeToggle.addEventListener('change',async()=>{
