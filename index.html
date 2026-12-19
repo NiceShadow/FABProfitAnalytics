@@ -206,6 +206,58 @@
   .rp-error{color:#E2725B;font-size:12.5px;margin-right:auto;}
   @media(max-width:640px){.rp-preview{grid-template-columns:1fr;}}
 
+  /* ---------- Money trees ---------- */
+  .mt-box{position:relative;margin:10px 0 14px;padding:12px 14px 10px;border:1px solid rgba(76,193,94,.22);border-radius:12px;background:radial-gradient(circle at 8% -25%,rgba(76,193,94,.12),transparent 38%),radial-gradient(circle at 96% -20%,rgba(217,164,65,.10),transparent 34%),linear-gradient(135deg,rgba(76,193,94,.03),rgba(255,255,255,.012));box-shadow:0 8px 22px rgba(0,0,0,.12);}
+  .mt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:4px;}
+  .mt-head h3{margin:0;font-size:15px;color:var(--text);}
+  .mt-eyebrow{display:block;margin-bottom:2px;color:#6FD487;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;}
+  .mt-sub{margin:3px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45;max-width:640px;}
+  .mt-counter{display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:7px 14px;border:1px solid rgba(217,164,65,.28);border-radius:11px;background:rgba(217,164,65,.07);}
+  .mt-counter-label{font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+  .mt-counter strong{font-size:22px;font-weight:850;color:#FFD56B;line-height:1.1;font-variant-numeric:tabular-nums;display:inline-block;transform-origin:right center;}
+  .mt-counter strong.mt-bump{animation:mtBump .32s ease-out;}
+  @keyframes mtBump{0%{transform:scale(1);}40%{transform:scale(1.16);text-shadow:0 0 14px rgba(255,213,107,.7);}100%{transform:scale(1);}}
+  .mt-row{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:26px;overflow-x:auto;overflow-y:hidden;padding:30px 6px 8px;scrollbar-width:thin;}
+  .mt-tree{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;}
+  .mt-stage{position:relative;}
+  .mt-svg{display:block;overflow:visible;}
+  .mt-canopy{transform-origin:80px 118px;animation:mtSway 7s ease-in-out infinite;}
+  @keyframes mtSway{0%,100%{transform:rotate(-.9deg);}50%{transform:rotate(1.1deg);}}
+  .mt-leaf{cursor:pointer;outline:none;}
+  .mt-leaf-in{transform-box:fill-box;transform-origin:center;animation:mtShimmer 3.2s ease-in-out infinite;transition:filter .15s;}
+  @keyframes mtShimmer{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+  .mt-leaf-shape{fill:url(#mtLeaf);stroke:#F1D26A;stroke-width:1.1;}
+  .mt-leaf-vein{stroke:rgba(255,255,255,.35);stroke-width:.7;fill:none;}
+  .mt-leaf-dollar{font:800 8.5px 'Inter',sans-serif;fill:#6b4d00;pointer-events:none;}
+  .mt-leaf.fake .mt-leaf-shape{stroke-dasharray:2.2 1.6;}
+  .mt-leaf:hover .mt-leaf-in,.mt-leaf:focus-visible .mt-leaf-in{animation:none;transform:scale(1.35);filter:drop-shadow(0 0 5px rgba(255,213,107,.95)) brightness(1.12);}
+  .mt-leaf.mt-new .mt-leaf-in{animation:mtGrow .55s cubic-bezier(.2,1.4,.4,1) both;}
+  @keyframes mtGrow{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .mt-more{position:absolute;right:-4px;top:2px;padding:2px 7px;border-radius:9px;background:rgba(217,164,65,.16);border:1px solid rgba(217,164,65,.35);color:#FFD56B;font-size:10px;font-weight:800;pointer-events:none;}
+  .mt-foot{margin-top:2px;padding:5px 10px 6px;border-radius:9px;border:1px solid transparent;cursor:help;text-align:center;min-width:92px;transition:.15s;}
+  .mt-foot:hover{background:rgba(255,255,255,.04);border-color:var(--border);}
+  .mt-name{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--text);}
+  .mt-name .dot{width:8px;height:8px;border-radius:50%;}
+  .mt-ready{display:block;margin-top:1px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .mt-grow{margin:5px auto 0;height:3px;width:100%;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;}
+  .mt-grow i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#4CC15E,#FFD56B);transition:width .4s ease;}
+  .mt-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.05);}
+  .mt-tools .mt-spacer{flex:1;}
+  .mt-tools .mt-testnote{font-size:10.5px;color:var(--muted);}
+  .mt-small-btn{padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);font:600 11px 'Inter',sans-serif;cursor:pointer;transition:.15s;}
+  .mt-small-btn:hover{color:var(--gold);border-color:#5c451f;}
+  .mt-small-btn.primary{color:#FFD56B;border-color:rgba(217,164,65,.4);background:rgba(217,164,65,.09);}
+  .mt-empty{padding:18px 6px;color:var(--muted);font-size:12.5px;}
+  #mtTip{position:fixed;z-index:2400;max-width:260px;padding:8px 11px;border-radius:9px;background:#0b0e14;border:1px solid var(--border);color:var(--text);font-size:11.5px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;}
+  #mtTip.show{opacity:1;transform:none;}
+  #mtTip b{color:#FFD56B;}
+  #mtTip .mt-tip-row{display:flex;justify-content:space-between;gap:14px;color:var(--muted);}
+  #mtTip .mt-tip-row span:last-child{color:var(--text);font-variant-numeric:tabular-nums;}
+  .mt-fly{position:fixed;z-index:2300;width:22px;height:24px;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,213,107,.9));}
+  .mt-plus{position:fixed;z-index:2300;pointer-events:none;font:800 13px 'Inter',sans-serif;color:#FFD56B;text-shadow:0 1px 6px rgba(0,0,0,.7);}
+  @media(prefers-reduced-motion:reduce){.mt-canopy,.mt-leaf-in{animation:none !important;}}
+  @media(max-width:640px){.mt-head{flex-direction:column;}.mt-counter{align-items:flex-start;}}
+
   .kpi-strip{
     display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
     background:var(--border);border:1px solid var(--border);border-radius:12px;
@@ -12954,6 +13006,319 @@ function renderSalesReportOverlay(){
   update();
 }
 
+
+/* ---------- Money trees ---------- */
+const MT_LEAF_STEPS=[0.5,1,2,2.5,5,10,20,25,50,100,200,250,500];
+function mtR2(n){ return Math.round((Number(n)||0)*100)/100; }
+function mtFmt(n){ return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function mtState(){
+  let m=STATE.moneyTrees;
+  if(!m || typeof m!=='object' || Array.isArray(m)) m=STATE.moneyTrees={};
+  if(!m.trees || typeof m.trees!=='object' || Array.isArray(m.trees)) m.trees={};
+  m.collectedReal=Math.max(0,Number(m.collectedReal)||0);
+  m.collectedFake=Math.max(0,Number(m.collectedFake)||0);
+  if(typeof m.fakeSeeded!=='boolean') m.fakeSeeded=false;
+  return m;
+}
+function mtTree(pid){
+  const m=mtState(); const t=m.trees[pid]||(m.trees[pid]={});
+  ['earned','claimed','fakeEarned','fakeClaimed'].forEach(k=>{ t[k]=Math.max(0,Number(t[k])||0); });
+  return t;
+}
+function mtBasePrice(p){
+  let price=0;
+  (STATE.priceHistory||[]).forEach(x=>{
+    if(x.productId!==p.id) return;
+    const v=Number(x.maxPrice!==undefined?x.maxPrice:x.price); if(v>price) price=v;
+  });
+  if(price<=0){
+    let low=0;
+    (STATE.revenue||[]).forEach(r=>{ const a=Number(r.amount); if(r.productId===p.id && a>0 && (low===0||a<low)) low=a; });
+    price=low;
+  }
+  return price;
+}
+function mtItems(){
+  return (STATE.products||[]).filter(p=>!p.isBundle).map(p=>({p,price:mtBasePrice(p)})).filter(x=>x.price>0);
+}
+function mtLeafValue(price){
+  const want=price/5;
+  return MT_LEAF_STEPS.find(v=>v>=want) || MT_LEAF_STEPS[MT_LEAF_STEPS.length-1];
+}
+function mtScale(price){ return 0.8+0.8*Math.min(1,Math.log10(Math.max(price,1))/2.3); }
+function mtCap(scale){ return Math.max(10,Math.min(20,Math.round(12+8*(scale-1)/0.6))); }
+function mtRng(str){
+  let h=1779033703^String(str).length;
+  for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; }
+  let a=(h>>>0)||1;
+  return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+}
+function mtSlots(pid,cap){
+  const rng=mtRng(pid), out=[];
+  for(let i=0;i<cap;i++){
+    const r=Math.sqrt((i+0.7)/cap), th=i*2.39996+rng()*0.5;
+    out.push({x:80+r*54*Math.cos(th), y:66+r*40*Math.sin(th), rot:Math.round((rng()-.5)*50)});
+  }
+  return out;
+}
+function mtInfo(item){
+  const t=mtTree(item.p.id), lv=mtLeafValue(item.price), lvC=Math.round(lv*100);
+  const realC=Math.max(0,Math.round((t.earned-t.claimed)*100)), fakeC=Math.max(0,Math.round((t.fakeEarned-t.fakeClaimed)*100));
+  const scale=mtScale(item.price);
+  return {t,lv,scale,cap:mtCap(scale),realLeaves:Math.floor(realC/lvC),fakeLeaves:Math.floor(fakeC/lvC),growC:realC%lvC,lvC,realC,fakeC};
+}
+function mtLeafHTML(slot,idx,kind,value,isNew){
+  return `<g class="mt-leaf${kind==='fake'?' fake':''}${isNew?' mt-new':''}" data-slot="${idx}" data-kind="${kind}" data-value="${value}" tabindex="0" role="button" aria-label="Collect ${mtFmt(value)}" transform="translate(${slot.x.toFixed(1)} ${slot.y.toFixed(1)}) rotate(${slot.rot})"><g class="mt-leaf-in" style="animation-delay:${((idx*0.37)%3).toFixed(2)}s"><circle r="12" fill="transparent"/><path class="mt-leaf-shape" d="M0 -10 C8 -8 10 2 0 10 C-10 2 -8 -8 0 -10 Z"/><path class="mt-leaf-vein" d="M0 -7 L0 8"/><text class="mt-leaf-dollar" y="3.4" text-anchor="middle">$</text></g></g>`;
+}
+function mtDefsHTML(){
+  return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <radialGradient id="mtCanopy" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#4FB36A"/><stop offset=".6" stop-color="#25703E"/><stop offset="1" stop-color="#17512C"/></radialGradient>
+    <radialGradient id="mtCanopyHi" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#8BDC8A"/><stop offset="1" stop-color="#3F9F58"/></radialGradient>
+    <linearGradient id="mtTrunk" x1="0" x2="1"><stop offset="0" stop-color="#5A3819"/><stop offset=".5" stop-color="#9A6A3A"/><stop offset="1" stop-color="#5A3819"/></linearGradient>
+    <linearGradient id="mtLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D6F78A"/><stop offset="1" stop-color="#52C763"/></linearGradient>
+    <radialGradient id="mtGround"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs></svg>`;
+}
+function mtTreeHTML(item,idx){
+  const {p,price}=item, info=mtInfo(item), s=info.scale, cap=info.cap;
+  const slots=mtSlots(p.id,cap);
+  const real=Math.min(info.realLeaves,cap), fake=Math.min(info.fakeLeaves,cap-real);
+  const leaves=[];
+  for(let i=0;i<real;i++) leaves.push(mtLeafHTML(slots[i],i,'real',info.lv,false));
+  for(let i=0;i<fake;i++) leaves.push(mtLeafHTML(slots[real+i],real+i,'fake',info.lv,false));
+  const overflow=info.realLeaves+info.fakeLeaves-(real+fake);
+  const color=colorFor(p.id,(STATE.products||[]).map(x=>x.id));
+  const w=Math.round(160*s), h=Math.round(200*s);
+  const readyC=(info.realLeaves+info.fakeLeaves)*info.lvC;
+  return `<div class="mt-tree" data-mt-tree="${p.id}">
+    <div class="mt-stage" style="width:${w}px;height:${h}px">
+      <svg class="mt-svg" viewBox="0 0 160 200" width="${w}" height="${h}" role="img" aria-label="Money tree of ${escapeAttr(p.name)}">
+        <ellipse cx="80" cy="190" rx="56" ry="9" fill="url(#mtGround)"/>
+        <ellipse cx="80" cy="189" rx="40" ry="5" fill="${color}" opacity=".35"/>
+        <path d="M72 190 C75 156 71 132 65 104 L95 104 C89 132 85 156 88 190 Z" fill="url(#mtTrunk)"/>
+        <path d="M80 134 C66 122 56 112 46 96" stroke="#7a5230" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M80 126 C94 114 104 106 116 92" stroke="#7a5230" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <g class="mt-canopy" style="animation-delay:${(-(idx*1.3)%7).toFixed(1)}s">
+          <ellipse cx="80" cy="68" rx="68" ry="50" fill="url(#mtCanopy)"/>
+          <ellipse cx="42" cy="84" rx="36" ry="28" fill="url(#mtCanopy)"/>
+          <ellipse cx="118" cy="84" rx="36" ry="28" fill="url(#mtCanopy)"/>
+          <ellipse cx="80" cy="42" rx="46" ry="30" fill="url(#mtCanopyHi)" opacity=".85"/>
+          <ellipse cx="62" cy="36" rx="16" ry="8" fill="#fff" opacity=".08"/>
+          <g class="mt-leaves">${leaves.join('')}</g>
+        </g>
+      </svg>
+      <span class="mt-more"${overflow>0?'':' hidden'}>+${overflow}</span>
+    </div>
+    <div class="mt-foot" data-mt-foot="${p.id}">
+      <span class="mt-name"><span class="dot" style="background:${color}"></span>${escapeHtml(shortNameFor(p))}</span>
+      <span class="mt-ready">${readyC>0?'Ready '+mtFmt(readyC/100):'Growing\u2026'}</span>
+      <div class="mt-grow"><i style="width:${(info.growC/info.lvC*100).toFixed(0)}%"></i></div>
+    </div>
+  </div>`;
+}
+function mtSeedFake(force){
+  const m=mtState(), items=mtItems();
+  if(!items.length || (m.fakeSeeded && !force)) return;
+  items.forEach((it,i)=>{
+    if(i%2!==0 && items.length>1) return;
+    const t=mtTree(it.p.id), lv=mtLeafValue(it.price), rng=mtRng(it.p.id+(force?'x'+Date.now():'t'));
+    t.fakeEarned=mtR2(t.fakeEarned+lv*(5+Math.floor(rng()*8))+lv*0.4);
+  });
+  m.fakeSeeded=true; mtPersistSoon();
+}
+function mtHasFake(){
+  const m=mtState();
+  return m.collectedFake>0 || Object.values(m.trees).some(t=>(Number(t.fakeEarned)||0)>(Number(t.fakeClaimed)||0)+0.004);
+}
+function mtBoxHTML(){
+  const items=mtItems();
+  mtSeedFake(false);
+  const m=mtState(), total=mtR2(m.collectedReal+m.collectedFake);
+  const hasFake=mtHasFake();
+  return `<section class="mt-box" id="motivationMoneyTrees">
+    ${mtDefsHTML()}
+    <div class="mt-head">
+      <div>
+        <span class="mt-eyebrow">Money trees</span>
+        <h3>Harvest what your products grew</h3>
+        <p class="mt-sub">Every product with a price grows its own tree. New sales from your CSV imports ripen into money leaves \u2014 hover a leaf, click it, and the money lands in your collection. The pricier the product, the bigger the tree.</p>
+      </div>
+      <div class="mt-counter"><span class="mt-counter-label">Collected from trees</span><strong id="mtCounter" data-value="${total}">${mtFmt(total)}</strong></div>
+    </div>
+    ${items.length?`<div class="mt-row" id="mtRow">${items.map(mtTreeHTML).join('')}</div>`:'<div class="mt-empty">No money trees yet \u2014 a tree grows for every product that costs money.</div>'}
+    <div class="mt-tools">
+      ${items.length?'<button type="button" class="mt-small-btn primary" id="mtCollectAll">Collect all ready leaves</button>':''}
+      <span class="mt-spacer"></span>
+      ${hasFake?'<span class="mt-testnote">Test money active \u00b7 test leaves have a dashed outline</span><button type="button" class="mt-small-btn" id="mtResetFake">Reset test money</button>':'<button type="button" class="mt-small-btn" id="mtAddFake">Add test money</button>'}
+    </div>
+  </section>`;
+}
+/* ----- persistence / import ----- */
+let _mtTimer=null;
+function mtPersistSoon(){ clearTimeout(_mtTimer); _mtTimer=setTimeout(()=>{ try{ persist(); }catch(e){ console.error(e); } },350); }
+function mtRegisterImport(oldByPid,newByPid){
+  Object.keys(newByPid).forEach(pid=>{
+    const p=(STATE.products||[]).find(x=>x.id===pid); if(!p||p.isBundle) return;
+    const delta=(Number(newByPid[pid])||0)-(Number(oldByPid[pid])||0);
+    if(Math.abs(delta)<0.005) return;
+    const t=mtTree(pid);
+    t.earned=delta>0?mtR2(t.earned+delta):mtR2(Math.max(t.claimed,t.earned+delta));
+  });
+}
+/* ----- tooltip ----- */
+function mtTipEl(){
+  let el=document.getElementById('mtTip');
+  if(!el){ el=document.createElement('div'); el.id='mtTip'; document.body.appendChild(el); }
+  return el;
+}
+function mtShowTip(target,html){
+  const el=mtTipEl(); el.innerHTML=html; el.classList.add('show');
+  const r=target.getBoundingClientRect(), w=el.offsetWidth, h=el.offsetHeight;
+  let left=r.left+r.width/2-w/2; left=Math.max(8,Math.min(window.innerWidth-w-8,left));
+  let top=r.top-h-10; if(top<8) top=r.bottom+10;
+  el.style.left=left+'px'; el.style.top=top+'px';
+}
+function mtHideTip(){ const el=document.getElementById('mtTip'); if(el) el.classList.remove('show'); }
+function mtFootTipHTML(item){
+  const info=mtInfo(item), t=info.t;
+  const row=(a,b)=>`<div class="mt-tip-row"><span>${a}</span><span>${b}</span></div>`;
+  const grow=info.lvC-info.growC;
+  let h=`<b>${escapeHtml(item.p.name)}</b>`;
+  h+=row('Total generated',mtFmt(t.earned));
+  h+=row('Collected',mtFmt(t.claimed));
+  h+=row('Ready to collect',`${mtFmt(info.realC/100)} \u00b7 ${info.realLeaves} ${info.realLeaves===1?'leaf':'leaves'}`);
+  h+=row('Growing',`${mtFmt(info.growC/100)} (${mtFmt(grow/100)} to next)`);
+  if(t.fakeEarned>0) h+=row('Test money',`${mtFmt(info.fakeC/100)} ready \u00b7 ${mtFmt(t.fakeClaimed)} collected`);
+  h+=row('Base price',mtFmt(item.price));
+  h+=row('One leaf is worth',mtFmt(info.lv));
+  return h;
+}
+/* ----- counter ----- */
+function mtCounterSet(value,animate){
+  const el=document.getElementById('mtCounter'); if(!el) return;
+  const from=Number(el.dataset.shown!==undefined?el.dataset.shown:el.dataset.value)||0;
+  cancelAnimationFrame(el._raf);
+  if(!animate){ el.dataset.shown=value; el.textContent=mtFmt(value); return; }
+  const t0=performance.now(), dur=420;
+  const step=now=>{
+    const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3), v=from+(value-from)*e;
+    el.dataset.shown=v; el.textContent=mtFmt(v);
+    if(k<1) el._raf=requestAnimationFrame(step); else { el.dataset.shown=value; el.textContent=mtFmt(value); }
+  };
+  el._raf=requestAnimationFrame(step);
+  el.classList.remove('mt-bump'); void el.offsetWidth; el.classList.add('mt-bump');
+}
+function mtCounterAdd(delta){
+  const el=document.getElementById('mtCounter'); if(!el) return;
+  const cur=Number(el.dataset.target!==undefined?el.dataset.target:el.dataset.value)||0;
+  const next=mtR2(cur+delta); el.dataset.target=next; mtCounterSet(next,true);
+}
+/* ----- fly animation ----- */
+const MT_FLY_SVG='<svg viewBox="-12 -12 24 24" width="22" height="24"><path d="M0 -10 C8 -8 10 2 0 10 C-10 2 -8 -8 0 -10 Z" fill="#9BE36F" stroke="#F1D26A" stroke-width="1.2"/><text y="3.4" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="8.5" fill="#6b4d00">$</text></svg>';
+function mtFly(srcRect,value,delay,onLand){
+  const target=document.getElementById('mtCounter'); if(!target){ if(onLand) onLand(); return; }
+  const tr=target.getBoundingClientRect();
+  const sx=srcRect.left+srcRect.width/2, sy=srcRect.top+srcRect.height/2;
+  const dx=tr.left+tr.width/2-sx, dy=tr.top+tr.height/2-sy;
+  const fly=document.createElement('div'); fly.className='mt-fly'; fly.innerHTML=MT_FLY_SVG;
+  fly.style.left=(sx-11)+'px'; fly.style.top=(sy-12)+'px'; fly.style.opacity='0';
+  document.body.appendChild(fly);
+  const anim=fly.animate([
+    {transform:'translate(0,0) scale(1.2) rotate(0deg)',opacity:1,offset:0},
+    {transform:`translate(${dx*0.35}px,${dy*0.35-50}px) scale(1.4) rotate(140deg)`,opacity:1,offset:.45},
+    {transform:`translate(${dx}px,${dy}px) scale(.55) rotate(320deg)`,opacity:.9,offset:1}
+  ],{duration:720,delay:delay||0,easing:'cubic-bezier(.45,.05,.3,1)',fill:'both'});
+  anim.onfinish=()=>{ fly.remove(); if(onLand) onLand(); };
+  const plus=document.createElement('div'); plus.className='mt-plus'; plus.textContent='+'+mtFmt(value);
+  plus.style.left=(sx-18)+'px'; plus.style.top=(sy-10)+'px'; plus.style.opacity='0';
+  document.body.appendChild(plus);
+  plus.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-30px)',opacity:0}],{duration:800,delay:delay||0,easing:'ease-out',fill:'both'}).onfinish=()=>plus.remove();
+}
+/* ----- collecting ----- */
+function mtTreeEl(pid){ return document.querySelector(`[data-mt-tree="${pid}"]`); }
+function mtItemFor(pid){ return mtItems().find(x=>x.p.id===pid); }
+function mtSyncTree(pid,freedSlot){
+  const el=mtTreeEl(pid), item=mtItemFor(pid); if(!el||!item) return;
+  const info=mtInfo(item), group=el.querySelector('.mt-leaves'), slots=mtSlots(pid,info.cap);
+  const vis=[...group.querySelectorAll('.mt-leaf')];
+  const visReal=vis.filter(g=>g.dataset.kind==='real').length, visFake=vis.length-visReal;
+  if(vis.length<info.cap && freedSlot!==undefined){
+    let kind=null;
+    if(info.realLeaves>visReal) kind='real'; else if(info.fakeLeaves>visFake) kind='fake';
+    if(kind) group.insertAdjacentHTML('beforeend',mtLeafHTML(slots[freedSlot],freedSlot,kind,info.lv,true));
+  }
+  const shown=group.querySelectorAll('.mt-leaf').length;
+  const overflow=info.realLeaves+info.fakeLeaves-shown;
+  const more=el.querySelector('.mt-more'); more.textContent='+'+Math.max(0,overflow); more.hidden=overflow<=0;
+  const readyC=(info.realLeaves+info.fakeLeaves)*info.lvC;
+  el.querySelector('.mt-ready').textContent=readyC>0?'Ready '+mtFmt(readyC/100):'Growing\u2026';
+  el.querySelector('.mt-grow i').style.width=(info.growC/info.lvC*100).toFixed(0)+'%';
+}
+function mtCollectLeaf(g){
+  const treeEl=g.closest('[data-mt-tree]'); if(!treeEl) return;
+  const pid=treeEl.dataset.mtTree, item=mtItemFor(pid); if(!item) return;
+  const m=mtState(), t=mtTree(pid), lv=mtLeafValue(item.price), kind=g.dataset.kind, slot=Number(g.dataset.slot);
+  if(kind==='fake'){ t.fakeClaimed=mtR2(t.fakeClaimed+lv); m.collectedFake=mtR2(m.collectedFake+lv); }
+  else{ t.claimed=mtR2(t.claimed+lv); m.collectedReal=mtR2(m.collectedReal+lv); }
+  const rect=g.getBoundingClientRect();
+  g.remove(); mtHideTip();
+  mtFly(rect,lv,0,()=>mtCounterAdd(lv));
+  mtSyncTree(pid,slot);
+  mtPersistSoon();
+}
+function mtCollectAll(){
+  const root=document.getElementById('motivationMoneyTrees'); if(!root) return;
+  let delay=0, any=false;
+  mtItems().forEach(item=>{
+    const pid=item.p.id, info=mtInfo(item), t=info.t, m=mtState();
+    const realV=info.realLeaves*info.lv, fakeV=info.fakeLeaves*info.lv;
+    if(realV+fakeV<=0) return;
+    any=true;
+    const el=mtTreeEl(pid);
+    const leaves=el?[...el.querySelectorAll('.mt-leaf')]:[];
+    const per=(realV+fakeV)/Math.max(1,leaves.length);
+    leaves.forEach(g=>{ const r=g.getBoundingClientRect(); g.remove(); mtFly(r,info.lv,delay,()=>{}); delay+=45; });
+    t.claimed=mtR2(t.claimed+realV); t.fakeClaimed=mtR2(t.fakeClaimed+fakeV);
+    m.collectedReal=mtR2(m.collectedReal+realV); m.collectedFake=mtR2(m.collectedFake+fakeV);
+    mtCounterAdd.pending=(mtCounterAdd.pending||0)+realV+fakeV;
+    mtSyncTree(pid);
+  });
+  if(!any) return;
+  mtHideTip();
+  const total=mtCounterAdd.pending; mtCounterAdd.pending=0;
+  setTimeout(()=>mtCounterAdd(total),Math.min(delay,1500)+720);
+  mtPersistSoon();
+}
+function mtRefreshBox(){
+  const old=document.getElementById('motivationMoneyTrees'); if(!old) return;
+  old.outerHTML=mtBoxHTML(); wireMoneyTrees();
+}
+function wireMoneyTrees(){
+  const root=document.getElementById('motivationMoneyTrees'); if(!root) return;
+  root.addEventListener('click',e=>{
+    const leaf=e.target.closest('.mt-leaf'); if(leaf){ mtCollectLeaf(leaf); return; }
+    if(e.target.closest('#mtCollectAll')){ mtCollectAll(); return; }
+    if(e.target.closest('#mtResetFake')){
+      const m=mtState(); Object.values(m.trees).forEach(t=>{ t.fakeEarned=0; t.fakeClaimed=0; }); m.collectedFake=0; m.fakeSeeded=true;
+      mtPersistSoon(); mtHideTip(); mtRefreshBox(); showToast('Test money reset'); return;
+    }
+    if(e.target.closest('#mtAddFake')){ mtSeedFake(true); mtRefreshBox(); return; }
+  });
+  root.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ') && e.target.closest && e.target.closest('.mt-leaf')){ e.preventDefault(); mtCollectLeaf(e.target.closest('.mt-leaf')); }
+  });
+  root.addEventListener('mouseover',e=>{
+    const leaf=e.target.closest('.mt-leaf');
+    if(leaf){ mtShowTip(leaf,`<b>${mtFmt(Number(leaf.dataset.value))}</b> leaf${leaf.dataset.kind==='fake'?' \u00b7 test money':''}<br><span style="color:var(--muted)">Click to collect</span>`); return; }
+    const foot=e.target.closest('.mt-foot');
+    if(foot){ const it=mtItemFor(foot.dataset.mtFoot); if(it) mtShowTip(foot,mtFootTipHTML(it)); }
+  });
+  root.addEventListener('mouseout',e=>{
+    const to=e.relatedTarget;
+    if(!to || !to.closest || (!to.closest('.mt-leaf') && !to.closest('.mt-foot'))) mtHideTip();
+  });
+}
+
 function dashboardRevenueModeToggleHTML(){
   const isNet=DASHBOARD_REVENUE_MODE==='net';
   return `
@@ -16857,8 +17222,9 @@ function mountMotivationPageExtras(){
       const extra=ACTIVE_TAB==='dashboard'
         ? motivationAlbumProgressHTML()+motivationGamePanelHTML()+motivationWorkTimelineHTML()
         : '';
-      filter.insertAdjacentHTML('afterend',markup+extra);
+      filter.insertAdjacentHTML('afterend',markup+(ACTIVE_TAB==='dashboard'?mtBoxHTML():'')+extra);
       if(ACTIVE_TAB==='dashboard'){
+        wireMoneyTrees();
         wireMotivationDeadlineEvents();
         wireMotivationAlbumProgressEvents();
         motivationAnimateGemBalance();
@@ -26010,6 +26376,12 @@ function commitImport(){
 
   // upsert: remove any existing revenue entries at these (date,productId) pairs, then insert fresh
   const incomingKeys = new Set(Object.keys(incoming));
+  try{
+    const oldByPid={}, newByPid={};
+    STATE.revenue.forEach(r=>{ if(incomingKeys.has(r.date+'||'+r.productId)) oldByPid[r.productId]=(oldByPid[r.productId]||0)+(Number(r.amount)||0); });
+    Object.entries(incoming).forEach(([k,a])=>{ const pid=k.split('||')[1]; newByPid[pid]=(newByPid[pid]||0)+(Number(a)||0); });
+    mtRegisterImport(oldByPid,newByPid);
+  }catch(err){ console.error('Money tree import hook failed',err); }
   STATE.revenue = STATE.revenue.filter(r=> !incomingKeys.has(r.date+'||'+r.productId));
   Object.entries(incoming).forEach(([key, amount])=>{
     const [date, productId] = key.split('||');
