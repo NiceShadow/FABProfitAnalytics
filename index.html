@@ -217,7 +217,52 @@
   .mt-counter strong{font-size:22px;font-weight:850;color:#FFD56B;line-height:1.1;font-variant-numeric:tabular-nums;display:inline-block;transform-origin:right center;}
   .mt-counter strong.mt-bump{animation:mtBump .32s ease-out;}
   @keyframes mtBump{0%{transform:scale(1);}40%{transform:scale(1.16);text-shadow:0 0 14px rgba(255,213,107,.7);}100%{transform:scale(1);}}
-  .mt-row{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:26px;overflow-x:auto;overflow-y:hidden;padding:30px 6px 8px;scrollbar-width:thin;}
+  .mt-box,.mt-box *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+  .mt-box svg,.mt-box img{-webkit-user-drag:none;}
+  .mt-row{position:relative;z-index:0;display:flex;flex-wrap:nowrap;align-items:flex-end;gap:26px;overflow-x:auto;overflow-y:hidden;padding:30px 6px 12px;cursor:grab;}
+  .mt-row.dragging{cursor:grabbing;}
+  .mt-row.dragging .mt-leaf{pointer-events:none;}
+  .mt-row::-webkit-scrollbar{height:9px;}
+  .mt-row::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:9px;margin:0 8px;}
+  .mt-row::-webkit-scrollbar-thumb{background:linear-gradient(90deg,rgba(76,193,94,.55),rgba(217,164,65,.6));border-radius:9px;border:1px solid rgba(0,0,0,.25);}
+  .mt-row::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,rgba(111,212,135,.85),rgba(255,213,107,.85));}
+  @supports (-moz-appearance:none){.mt-row{scrollbar-width:thin;scrollbar-color:rgba(217,164,65,.55) rgba(255,255,255,.04);}}
+  .mt-tree{position:relative;z-index:2;}
+  .mt-worker{position:absolute;left:0;width:80px;pointer-events:none;will-change:transform;}
+  .mt-worker.front{z-index:3;}
+  .mt-worker.back{z-index:1;}
+  .mt-w-svg{display:block;overflow:visible;transition:transform .15s;}
+  .mt-worker.face-left .mt-w-svg{transform:scaleX(-1);}
+  .mt-leg,.mt-arm{transition:transform .35s ease;}
+  .mt-worker.walking .mt-leg-a,.mt-worker.walking .mt-arm-f{animation:mtSwingA .6s ease-in-out infinite alternate;}
+  .mt-worker.walking .mt-leg-b,.mt-worker.walking .mt-arm-b{animation:mtSwingB .6s ease-in-out infinite alternate;}
+  .mt-worker.walking .mt-bob{animation:mtBob .3s ease-in-out infinite alternate;}
+  @keyframes mtSwingA{from{transform:rotate(-26deg);}to{transform:rotate(26deg);}}
+  @keyframes mtSwingB{from{transform:rotate(26deg);}to{transform:rotate(-26deg);}}
+  @keyframes mtBob{from{transform:translateY(0);}to{transform:translateY(-1.3px);}}
+  .mt-tool{display:none;}
+  .mt-worker.act-water .mt-tool-water,.mt-worker.act-rake .mt-tool-rake,.mt-worker.act-dig .mt-tool-dig,.mt-worker.act-prune .mt-tool-prune{display:inline;}
+  .mt-worker.act-water .mt-arm-f{transform:rotate(-82deg);}
+  .mt-worker.act-prune .mt-arm-f{transform:rotate(-132deg);}
+  .mt-worker.act-rake .mt-arm-f{animation:mtRakeArm 1.1s ease-in-out infinite alternate;}
+  .mt-worker.act-dig .mt-arm-f{animation:mtDigArm 1.4s ease-in-out infinite;}
+  @keyframes mtRakeArm{from{transform:rotate(-24deg);}to{transform:rotate(-46deg);}}
+  @keyframes mtDigArm{0%,100%{transform:rotate(-30deg);}45%{transform:rotate(-52deg);}}
+  .mt-can{animation:mtTilt 2.6s ease-in-out infinite;}
+  @keyframes mtTilt{0%,12%{transform:rotate(0);}38%,76%{transform:rotate(27deg);}100%{transform:rotate(0);}}
+  .mt-drop{animation:mtDrop 2.6s linear infinite;opacity:0;}
+  @keyframes mtDrop{0%,34%{opacity:0;transform:translateY(0);}40%{opacity:1;}72%{opacity:.9;transform:translateY(22px);}78%,100%{opacity:0;transform:translateY(24px);}}
+  .mt-rake{animation:mtRake 1.1s ease-in-out infinite alternate;}
+  @keyframes mtRake{from{transform:translateX(0);}to{transform:translateX(-9px);}}
+  .mt-shovel{animation:mtShovel 1.4s ease-in-out infinite;}
+  @keyframes mtShovel{0%,100%{transform:translateY(0) rotate(0);}45%{transform:translateY(-9px) rotate(-6deg);}}
+  .mt-blade-a{animation:mtSnipA .42s ease-in-out infinite alternate;}
+  .mt-blade-b{animation:mtSnipB .42s ease-in-out infinite alternate;}
+  @keyframes mtSnipA{from{transform:rotate(-14deg);}to{transform:rotate(4deg);}}
+  @keyframes mtSnipB{from{transform:rotate(14deg);}to{transform:rotate(-4deg);}}
+  .mt-fall-leaf{animation:mtFallLeaf 1.8s ease-in infinite;opacity:0;}
+  @keyframes mtFallLeaf{0%{opacity:0;transform:translate(0,0) rotate(0);}15%{opacity:1;}90%{opacity:.9;transform:translate(8px,34px) rotate(200deg);}100%{opacity:0;transform:translate(9px,38px) rotate(230deg);}}
+  @media(prefers-reduced-motion:reduce){.mt-worker *{animation:none !important;}}
   .mt-tree{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;}
   .mt-stage{position:relative;}
   .mt-svg{display:block;overflow:visible;}
@@ -13147,7 +13192,6 @@ function mtBoxHTML(){
     </div>
     ${items.length?`<div class="mt-row" id="mtRow">${items.map(mtTreeHTML).join('')}</div>`:'<div class="mt-empty">No money trees yet \u2014 a tree grows for every product that costs money.</div>'}
     <div class="mt-tools">
-      ${items.length?'<button type="button" class="mt-small-btn primary" id="mtCollectAll">Collect all ready leaves</button>':''}
       <span class="mt-spacer"></span>
       ${hasFake?'<span class="mt-testnote">Test money active \u00b7 test leaves have a dashed outline</span><button type="button" class="mt-small-btn" id="mtResetFake">Reset test money</button>':'<button type="button" class="mt-small-btn" id="mtAddFake">Add test money</button>'}
     </div>
@@ -13234,6 +13278,144 @@ function mtFly(srcRect,value,delay,onLand){
   document.body.appendChild(plus);
   plus.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-30px)',opacity:0}],{duration:800,delay:delay||0,easing:'ease-out',fill:'both'}).onfinish=()=>plus.remove();
 }
+
+/* ----- drag to scroll ----- */
+const MT_DRAG={active:false,moved:false,startX:0,startLeft:0,row:null,lastEnd:-1000,bound:false};
+function mtBindDrag(root){
+  const row=root.querySelector('#mtRow'); if(!row) return;
+  row.addEventListener('mousedown',e=>{
+    if(e.button!==0) return;
+    MT_DRAG.active=true; MT_DRAG.moved=false; MT_DRAG.row=row; MT_DRAG.startX=e.clientX; MT_DRAG.startLeft=row.scrollLeft;
+  });
+  if(MT_DRAG.bound) return; MT_DRAG.bound=true;
+  window.addEventListener('mousemove',e=>{
+    if(!MT_DRAG.active||!MT_DRAG.row) return;
+    const dx=e.clientX-MT_DRAG.startX;
+    if(!MT_DRAG.moved){ if(Math.abs(dx)<5) return; MT_DRAG.moved=true; MT_DRAG.row.classList.add('dragging'); mtHideTip(); }
+    MT_DRAG.row.scrollLeft=MT_DRAG.startLeft-dx; e.preventDefault();
+  });
+  window.addEventListener('mouseup',()=>{
+    if(!MT_DRAG.active) return;
+    MT_DRAG.active=false;
+    if(MT_DRAG.row) MT_DRAG.row.classList.remove('dragging');
+    if(MT_DRAG.moved) MT_DRAG.lastEnd=performance.now();
+  });
+}
+/* ----- farmers ----- */
+const MT_PAL={skin:['#F1C9A5','#E0A97C','#C68B5E','#9C6B43','#6F4A2E','#FAD7BD'],
+  shirt:['#D9534F','#4A90D9','#E8A33D','#5BB974','#9B6FD1','#E0749A','#3FB7B0','#EDEBDD'],
+  pants:['#3E5C8A','#6B4F3A','#4B6B3A','#55606E','#8A4B4B','#2F4F6F'],
+  hat:['#E8C46A','#D9A441','#F0DFA6','#C9A24E'],
+  hair:['#2B1D14','#5A3A22','#8C5A2B','#C9A24E','#9A9A9A','#B5452E'],
+  accent:['#D9534F','#4A90D9','#5BB974','#9B6FD1','#E8A33D','#3FB7B0']};
+let MT_SCENE=0, MT_LOOKS=[], MT_ORDER=null;
+function mtShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function mtLook(i){
+  if(!MT_ORDER) MT_ORDER={shirt:mtShuffle(MT_PAL.shirt),accent:mtShuffle(MT_PAL.accent),hatStyle:Math.floor(Math.random()*3)};
+  if(!MT_LOOKS[i]){
+    const pick=a=>a[Math.floor(Math.random()*a.length)];
+    MT_LOOKS[i]={skin:pick(MT_PAL.skin),shirt:MT_ORDER.shirt[i%MT_ORDER.shirt.length],pants:pick(MT_PAL.pants),hat:pick(MT_PAL.hat),hair:pick(MT_PAL.hair),
+      accent:MT_ORDER.accent[i%MT_ORDER.accent.length],hatStyle:(MT_ORDER.hatStyle+i)%3};
+  }
+  return MT_LOOKS[i];
+}
+function mtWorkerSVG(L,k){
+  const leg=(x)=>`<g transform="translate(${x} 46)"><g class="mt-leg ${x<20?'mt-leg-a':'mt-leg-b'}"><rect x="-3.2" y="0" width="6.4" height="19" rx="2.6" fill="${L.pants}"/><rect x="-3.6" y="16.2" width="9.6" height="5.6" rx="2.4" fill="#3b2a1d"/></g></g>`;
+  const arm=(x,cls,col)=>`<g transform="translate(${x} 30)"><g class="mt-arm ${cls}"><rect x="-2.9" y="-1" width="5.8" height="15" rx="2.9" fill="${col}"/><circle cx="0" cy="14.8" r="3" fill="${L.skin}"/></g></g>`;
+  let hat='';
+  if(L.hatStyle===0) hat=`<ellipse cx="20" cy="11.6" rx="14.5" ry="3.4" fill="${L.hat}"/><path d="M12.4 11.6 C12.4 3.4 27.6 3.4 27.6 11.6 Z" fill="${L.hat}"/><path d="M12.4 11.6 C12.4 3.4 27.6 3.4 27.6 11.6 Z" fill="#fff" opacity=".18"/><rect x="12.7" y="8.4" width="14.6" height="2.6" fill="${L.accent}"/>`;
+  else if(L.hatStyle===1) hat=`<path d="M11.4 13 C11.2 4.4 28.8 4.4 28.6 13 Z" fill="${L.accent}"/><path d="M24 11.8 L33.5 13.8 L24 14.8 Z" fill="${L.accent}" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><circle cx="20" cy="5.6" r="1.1" fill="rgba(255,255,255,.5)"/>`;
+  else hat=`<path d="M11.4 12.6 C13 8 27 8 28.6 12.6 L28.6 14.4 C25 12.6 15 12.6 11.4 14.4Z" fill="${L.accent}"/><path d="M12 13 L7.6 16.8 L12.4 16Z" fill="${L.accent}"/>`;
+  const toolStroke='#8a5a2b';
+  return `<svg class="mt-w-svg" viewBox="0 0 84 72" width="${Math.round(84*k)}" height="${Math.round(72*k)}" aria-hidden="true"><g transform="translate(22 0)">
+    <ellipse cx="20" cy="69" rx="12.5" ry="2.7" fill="#000" opacity=".32"/>
+    <g class="mt-bob">
+      ${leg(14)}${leg(26)}
+      ${arm(10.5,'mt-arm-b',L.shirt)}
+      <rect x="9" y="27" width="22" height="21" rx="7" fill="${L.shirt}"/>
+      <rect x="9.6" y="40" width="20.8" height="9" rx="3.2" fill="${L.pants}"/>
+      <rect x="14" y="33" width="12" height="9" rx="2" fill="${L.pants}"/>
+      <path d="M15 33 L13.4 27.6 M25 33 L26.6 27.6" stroke="${L.pants}" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="16.8" cy="37" r="1" fill="#E8C46A"/><circle cx="23.2" cy="37" r="1" fill="#E8C46A"/>
+      <rect x="17.4" y="22" width="5.2" height="6.4" rx="2" fill="${L.skin}"/>
+      <circle cx="20" cy="17" r="8.7" fill="${L.skin}"/>
+      <path d="M11.4 16.4 C10.8 8.6 29.2 8.6 28.6 16.4 C26 12.8 14 12.8 11.4 16.4Z" fill="${L.hair}"/>
+      <circle cx="23.2" cy="16.8" r="1.2" fill="#2b2b2b"/><circle cx="17.8" cy="16.8" r="1.2" fill="#2b2b2b"/>
+      <path d="M18.4 20.8 Q21 22.8 23.6 20.8" stroke="#8a4b3a" stroke-width="1.05" fill="none" stroke-linecap="round"/>
+      ${hat}
+      ${arm(29.5,'mt-arm-f',L.shirt)}
+      <g class="mt-tool mt-tool-water" transform="translate(44 33)">
+        <g class="mt-can"><rect x="-4" y="0" width="12" height="9" rx="2" fill="#5da9dd" stroke="#2f6f9e" stroke-width="1"/><path d="M-4 2.2 C-9.5 2.2 -9.5 8 -4 8" fill="none" stroke="#2f6f9e" stroke-width="1.5"/><path d="M8 3.4 L16 -2.4" stroke="#2f6f9e" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="16.6" cy="-2.9" rx="1.8" ry="3" transform="rotate(35 16.6 -2.9)" fill="#9bd0f0"/></g>
+        <g transform="translate(18 4)"><circle class="mt-drop" cx="0" cy="0" r="1.5" fill="#7cc4f2"/><circle class="mt-drop" cx="3.6" cy="1" r="1.3" fill="#7cc4f2" style="animation-delay:.12s"/><circle class="mt-drop" cx="7.2" cy="0" r="1.5" fill="#7cc4f2" style="animation-delay:.24s"/></g>
+      </g>
+      <g class="mt-tool mt-tool-rake" transform="translate(38 42)"><g class="mt-rake"><line x1="-1" y1="-2" x2="16" y2="25" stroke="${toolStroke}" stroke-width="2.3" stroke-linecap="round"/><path d="M9 26.4 L24 26.4" stroke="#9aa1aa" stroke-width="2.4" stroke-linecap="round"/><path d="M10.5 26.4 v-.2 v4.4 M14.5 26.4 v4.4 M18.5 26.4 v4.4 M22.5 26.4 v4.4" stroke="#9aa1aa" stroke-width="1.3" stroke-linecap="round"/></g></g>
+      <g class="mt-tool mt-tool-dig" transform="translate(38 36)"><g class="mt-shovel"><line x1="-1" y1="-2" x2="9" y2="26" stroke="${toolStroke}" stroke-width="2.3" stroke-linecap="round"/><path d="M4.4 24.6 h9 l-1.8 7.6 h-5.4 z" fill="#b8bec7" stroke="#7d848e" stroke-width=".8"/></g><ellipse cx="16" cy="32.5" rx="7" ry="2" fill="#6b4a2b"/></g>
+      <g class="mt-tool mt-tool-prune" transform="translate(41 20)">
+        <g class="mt-blade-a"><line x1="0" y1="0" x2="10" y2="-5.4" stroke="#cfd6de" stroke-width="2.1" stroke-linecap="round"/></g>
+        <g class="mt-blade-b"><line x1="0" y1="0" x2="10" y2="3.4" stroke="#aab2bb" stroke-width="2.1" stroke-linecap="round"/></g>
+        <circle cx="-1.8" cy="2.6" r="1.7" fill="#d9534f"/>
+        <g transform="translate(9 -3)"><path class="mt-fall-leaf" d="M0 0 c3 -2 5 1 4 4 c-3 1 -5 -1 -4 -4z" fill="#6FD487"/></g>
+      </g>
+    </g>
+  </g></svg>`;
+}
+function mtStartScene(root){
+  const row=root.querySelector('#mtRow'); if(!row) return;
+  const trees=[...row.querySelectorAll('.mt-tree')]; if(!trees.length) return;
+  const id=++MT_SCENE, K=0.95, HALF=Math.round(84*K/2);
+  const n=Math.min(5,Math.max(1,Math.round(trees.length/2)));
+  const geom=()=>{
+    const rr=row.getBoundingClientRect(), padBottom=rr.top+row.clientHeight;
+    return trees.map(t=>{ const st=t.querySelector('.mt-stage').getBoundingClientRect();
+      return {cx:st.left-rr.left+row.scrollLeft+st.width/2,s:st.width/160,below:padBottom-st.bottom}; });
+  };
+  const alive=w=>id===MT_SCENE && w.el.isConnected;
+  const place=(w,layer)=>{
+    const g=geom()[0]; w.layer=layer;
+    w.el.classList.toggle('front',layer==='front'); w.el.classList.toggle('back',layer==='back');
+    const lift=layer==='front'?4:19;
+    w.el.style.bottom=(g.below+lift-3*K)+'px';
+  };
+  const setX=(w,x,dur)=>{ w.el.style.transition=dur>0?`transform ${dur}s linear, bottom .6s ease`:'bottom .6s ease'; w.el.style.transform=`translateX(${x-HALF}px)`; };
+  const workers=[];
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div'); el.className='mt-worker';
+    el.innerHTML=mtWorkerSVG(mtLook(i),K); row.appendChild(el);
+    const w={el,x:60+Math.random()*Math.max(200,row.scrollWidth-120),layer:'front'};
+    place(w,Math.random()<0.5?'front':'back'); setX(w,w.x,0); workers.push(w);
+  }
+  const face=(w,dir)=>w.el.classList.toggle('face-left',dir<0);
+  const acts=['water','rake','dig','prune'];
+  const trip=w=>{
+    if(!alive(w)) return;
+    const g=geom(), rowW=row.scrollWidth;
+    const layer=Math.random()<0.5?'front':'back'; place(w,layer);
+    const toTree=Math.random()<0.72;
+    let tx, treeX=null;
+    if(toTree){
+      const T=g[Math.floor(Math.random()*g.length)], side=Math.random()<0.5?-1:1;
+      const off=layer==='back'?(9*T.s+4):(16*T.s+22);
+      tx=T.cx+side*off; treeX=T.cx;
+    }else tx=50+Math.random()*(rowW-100);
+    tx=Math.max(HALF,Math.min(rowW-HALF,tx));
+    const dist=Math.abs(tx-w.x), dur=Math.max(0.4,dist/(26+Math.random()*10));
+    face(w,tx>=w.x?1:-1);
+    w.el.className='mt-worker '+layer+(tx<w.x?' face-left':'')+' walking';
+    setX(w,tx,dur); w.x=tx;
+    setTimeout(()=>{
+      if(!alive(w)) return;
+      w.el.classList.remove('walking');
+      if(toTree){
+        face(w,treeX>=tx?1:-1);
+        const act=acts[Math.floor(Math.random()*acts.length)];
+        w.el.classList.add('act-'+act);
+        setTimeout(()=>{ if(!alive(w)) return; w.el.classList.remove('act-'+act); setTimeout(()=>trip(w),500); },4500+Math.random()*4500);
+      }else setTimeout(()=>trip(w),900+Math.random()*2600);
+    },dur*1000+40);
+  };
+  workers.forEach((w,i)=>setTimeout(()=>trip(w),400+i*900+Math.random()*600));
+}
+
 /* ----- collecting ----- */
 function mtTreeEl(pid){ return document.querySelector(`[data-mt-tree="${pid}"]`); }
 function mtItemFor(pid){ return mtItems().find(x=>x.p.id===pid); }
@@ -13266,29 +13448,6 @@ function mtCollectLeaf(g){
   mtSyncTree(pid,slot);
   mtPersistSoon();
 }
-function mtCollectAll(){
-  const root=document.getElementById('motivationMoneyTrees'); if(!root) return;
-  let delay=0, any=false;
-  mtItems().forEach(item=>{
-    const pid=item.p.id, info=mtInfo(item), t=info.t, m=mtState();
-    const realV=info.realLeaves*info.lv, fakeV=info.fakeLeaves*info.lv;
-    if(realV+fakeV<=0) return;
-    any=true;
-    const el=mtTreeEl(pid);
-    const leaves=el?[...el.querySelectorAll('.mt-leaf')]:[];
-    const per=(realV+fakeV)/Math.max(1,leaves.length);
-    leaves.forEach(g=>{ const r=g.getBoundingClientRect(); g.remove(); mtFly(r,info.lv,delay,()=>{}); delay+=45; });
-    t.claimed=mtR2(t.claimed+realV); t.fakeClaimed=mtR2(t.fakeClaimed+fakeV);
-    m.collectedReal=mtR2(m.collectedReal+realV); m.collectedFake=mtR2(m.collectedFake+fakeV);
-    mtCounterAdd.pending=(mtCounterAdd.pending||0)+realV+fakeV;
-    mtSyncTree(pid);
-  });
-  if(!any) return;
-  mtHideTip();
-  const total=mtCounterAdd.pending; mtCounterAdd.pending=0;
-  setTimeout(()=>mtCounterAdd(total),Math.min(delay,1500)+720);
-  mtPersistSoon();
-}
 function mtRefreshBox(){
   const old=document.getElementById('motivationMoneyTrees'); if(!old) return;
   old.outerHTML=mtBoxHTML(); wireMoneyTrees();
@@ -13296,8 +13455,8 @@ function mtRefreshBox(){
 function wireMoneyTrees(){
   const root=document.getElementById('motivationMoneyTrees'); if(!root) return;
   root.addEventListener('click',e=>{
+    if(performance.now()-MT_DRAG.lastEnd<120 && e.target.closest('.mt-row')) return;
     const leaf=e.target.closest('.mt-leaf'); if(leaf){ mtCollectLeaf(leaf); return; }
-    if(e.target.closest('#mtCollectAll')){ mtCollectAll(); return; }
     if(e.target.closest('#mtResetFake')){
       const m=mtState(); Object.values(m.trees).forEach(t=>{ t.fakeEarned=0; t.fakeClaimed=0; }); m.collectedFake=0; m.fakeSeeded=true;
       mtPersistSoon(); mtHideTip(); mtRefreshBox(); showToast('Test money reset'); return;
@@ -13317,6 +13476,8 @@ function wireMoneyTrees(){
     const to=e.relatedTarget;
     if(!to || !to.closest || (!to.closest('.mt-leaf') && !to.closest('.mt-foot'))) mtHideTip();
   });
+  mtBindDrag(root);
+  mtStartScene(root);
 }
 
 function dashboardRevenueModeToggleHTML(){
