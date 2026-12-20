@@ -196,6 +196,8 @@
   .mdl-chip{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--muted2,#aaa);font:600 11px 'Inter',sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer;transition:.15s;}
   .mdl-chip.on{background:rgba(217,164,65,.18);border-color:rgba(217,164,65,.6);color:#F0D68A;}
   .mdl-look{display:flex;align-items:center;gap:14px;margin-top:6px;}
+  .mdl-look-btns{display:flex;flex-wrap:wrap;gap:6px;}
+  .mdl-look-btns .btn{padding:6px 10px;font-size:11px;}
   .mdl-prev{width:96px;height:84px;border-radius:12px;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;overflow:hidden;}
   .sup-static .mt-arm-f{transform:rotate(-60deg);}
   .mt-worker.sup .mt-arm-f{animation:none !important;transform:rotate(-60deg) !important;}
@@ -15000,7 +15002,7 @@ function openMotivationDeadlineEditor(editId){
       <label class="sales-global-modal-field"><span>Supervisor name</span><input type="text" id="mdlSupName" maxlength="20" placeholder="e.g. Mrs. Hartmann" value="${escapeAttr(exSup?exSup.name:'')}"></label>
       <div class="mdl-chips" id="mdlKinds">${KINDS.map(k=>`<button type="button" class="mdl-chip${k[0]===kind?' on':''}" data-kind="${k[0]}">${k[1]}</button>`).join('')}</div>
       <label class="sales-global-modal-field"><span id="mdlSubjLabel"></span><input type="text" id="mdlSubj" maxlength="40" value="${escapeAttr(exSup?(exSup.subject||''):'')}"></label>
-      <div class="mdl-look"><div class="mdl-prev sup-static" id="mdlPrev"></div><button type="button" class="btn secondary" id="mdlShuffle">🎲 Shuffle look</button></div>
+      <div class="mdl-look"><div class="mdl-prev sup-static" id="mdlPrev"></div><div class="mdl-look-btns"><button type="button" class="btn secondary" id="mdlShuffle">🎲 Shuffle look</button><button type="button" class="btn secondary" id="mdlSkin">🎨 Skin color</button><button type="button" class="btn secondary" id="mdlHair">💇 Hair color</button><button type="button" class="btn secondary" id="mdlGlasses"></button></div></div>
     </div>
     <div class="motivation-work-editor-actions">
       <button type="button" class="btn secondary" id="mdlCancel">Cancel</button>
@@ -15015,7 +15017,13 @@ function openMotivationDeadlineEditor(editId){
     modal.querySelectorAll('.mdl-chip').forEach(c=>c.classList.toggle('on',c.dataset.kind===kind)); };
   syncKind(); drawPrev();
   modal.querySelectorAll('.mdl-chip').forEach(c=>c.addEventListener('click',()=>{ kind=c.dataset.kind; syncKind(); }));
-  q('#mdlShuffle').addEventListener('click',()=>{ look=mtSupRandomLook(); drawPrev(); });
+  const syncGl=()=>{ q('#mdlGlasses').textContent='👓 Glasses: '+(look.glasses?'on':'off'); };
+  const cycle=(key,list)=>{ const i=list.indexOf(look[key]); look[key]=list[(i+1+Math.floor(Math.random()*(list.length-1)))%list.length]; };
+  q('#mdlShuffle').addEventListener('click',()=>{ look=mtSupRandomLook(); drawPrev(); syncGl(); });
+  q('#mdlSkin').addEventListener('click',()=>{ cycle('skin',MT_SUP_PAL.skin); drawPrev(); });
+  q('#mdlHair').addEventListener('click',()=>{ cycle('hair',MT_SUP_PAL.hair); drawPrev(); });
+  q('#mdlGlasses').addEventListener('click',()=>{ look.glasses=!look.glasses; drawPrev(); syncGl(); });
+  syncGl();
   q('#mdlSupOn').addEventListener('change',e=>q('#mdlSupBox').classList.toggle('on',e.target.checked));
   q('.sales-global-modal-close').addEventListener('click',close);
   q('#mdlCancel').addEventListener('click',close);
