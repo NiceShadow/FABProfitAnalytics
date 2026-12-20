@@ -187,6 +187,12 @@
   .motivation-deadline-edit{position:absolute;top:3px;right:20px;background:none;border:none;color:var(--muted2);font-size:11px;line-height:1.3;cursor:pointer;opacity:0;transition:.15s;padding:0 2px;}
   .motivation-deadline-metric:hover .motivation-deadline-edit{opacity:.8;}
   .motivation-deadline-edit:hover{color:var(--gold);opacity:1;}
+  .motivation-deadline-done{position:absolute;top:3px;right:35px;background:none;border:none;color:var(--muted2);font-size:11px;line-height:1.3;cursor:pointer;opacity:0;transition:.15s;padding:0 2px;}
+  .motivation-deadline-metric:hover .motivation-deadline-done{opacity:.8;}
+  .motivation-deadline-done:hover{color:#5BB974;opacity:1;}
+  .motivation-deadline-metric.is-done{border-color:rgba(91,185,116,.35);}
+  .mt-grave{position:absolute;z-index:2;width:34px;height:46px;cursor:help;pointer-events:auto;}
+  .mt-grave svg{display:block;overflow:visible;}
   .motivation-deadline-sup-badge{display:inline-block;margin-left:4px;font-size:9px;opacity:.7;}
   .mdl-check{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;margin:12px 0 4px;font:600 12px 'Inter',sans-serif !important;text-transform:none !important;letter-spacing:0 !important;color:var(--text,#e8e8ea);cursor:pointer;}
   .mdl-check input{width:auto !important;flex:0 0 auto;margin:0;}
@@ -13455,9 +13461,25 @@ function mtSupRandomLook(){
   return {female,skin:pick(MT_SUP_PAL.skin),hair:pick(MT_SUP_PAL.hair),hairStyle:Math.floor(Math.random()*4),suit:pick(MT_SUP_PAL.suit),
     shirt:pick(MT_SUP_PAL.shirt),tie:pick(MT_SUP_PAL.tie),glasses:Math.random()<0.45,beard:!female&&Math.random()<0.35,helmet:Math.random()<0.3};
 }
+function mtSyncGraves(){
+  const g=motivationGameState(); if(!Array.isArray(g.graves)) g.graves=[];
+  let ch=false;
+  (g.deadlines||[]).forEach(d=>{
+    const sp=d.supervisor, dying=!!(sp&&sp.name&&sp.mortal&&!d.done&&motivationDeadlineDays(d.date)<0);
+    const i=g.graves.findIndex(x=>x.deadlineId===d.id);
+    if(dying&&i<0){ g.graves.push({id:uid('gr'),deadlineId:d.id,name:sp.name,kind:sp.kind,subject:sp.subject||d.title,title:d.title,date:d.date,diedOn:datePlusDays(d.date,1),x:Math.random()}); ch=true; }
+    else if(!dying&&i>=0){ g.graves.splice(i,1); ch=true; }
+  });
+  if(ch) persist();
+  return g.graves;
+}
 function mtSupList(){
-  return (motivationGameState().deadlines||[]).filter(d=>d.supervisor&&d.supervisor.name).map(d=>({id:d.id,name:d.supervisor.name,look:d.supervisor.look||mtSupRandomLook(),
-    kind:d.supervisor.kind||'project',subject:d.supervisor.subject||d.title,title:d.title,date:d.date}));
+  const dead=new Set(mtSyncGraves().map(x=>x.deadlineId));
+  return (motivationGameState().deadlines||[]).filter(d=>d.supervisor&&d.supervisor.name&&!dead.has(d.id)).map(d=>({id:d.id,name:d.supervisor.name,look:d.supervisor.look||mtSupRandomLook(),
+    kind:d.supervisor.kind||'project',subject:d.supervisor.subject||d.title,title:d.title,date:d.date,done:!!d.done}));
+}
+function mtGraveSVG(){
+  return `<svg width="34" height="46" viewBox="0 0 34 46" aria-hidden="true"><ellipse cx="17" cy="43" rx="15" ry="3.4" fill="#4a3a2a" opacity=".9"/><ellipse cx="17" cy="44" rx="16" ry="2.6" fill="#000" opacity=".25"/><path d="M6 42 V16 C6 3 28 3 28 16 V42 Z" fill="#9aa1aa"/><path d="M6 42 V16 C6 3 28 3 28 16 V42 Z" fill="none" stroke="#6f7782" stroke-width="1.2"/><path d="M9 40 V17 C9 8 25 8 25 17" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/><text x="17" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="8.5" fill="#4b525c">RIP</text><path d="M12 31 h10 M17 28.4 v8" stroke="#6f7782" stroke-width="1.1" opacity=".7"/><circle cx="6.6" cy="42" r="2" fill="#E0749A"/><circle cx="28" cy="42.4" r="1.8" fill="#E8C46A"/></svg>`;
 }
 function mtSupSVG(L,k){
   const F=!!L.female, dark='rgba(0,0,0,.22)', hs=L.hairStyle|0;
@@ -13548,6 +13570,31 @@ const MT_SUPSUP=[
   ["Our teams are doing well.",["Indeed.","Let's keep it that way.","Don't jinx it."]]
 ];
 const MT_W_SUPMUT=["Is {sup} watching?","{sup} wants {t} done. We want lunch.","I think {sup} just looked at me.","Must look busy, {sup} is near.","{sup} is actually nice, you know.","Another day, another deadline with {sup}.","{days} for {t}. Gulp.","Don't tell {sup}, but I like this tree more.","{sup} loves that clipboard.","If {sup} asks, I was working."];
+MT_SUP_STATE.d1=MT_SUP_STATE.tomorrow.concat(["ONE DAY! {T} is due TOMORROW!!","Tomorrow?! TOMORROW!!","We're doomed! {T}, tomorrow!","Everyone, run! Faster! {T}!","I can't breathe. One day left!","If {t} fails, I'm done for!"]);
+delete MT_SUP_STATE.tomorrow;
+MT_SUP_STATE.d3=["Only {days} for {t}?! Oh no, oh no.","{days}! We need to hurry, hurry!","I can't sleep. {T} keeps me up.","Is {t} going to be ready? Tell me it's ready.","Faster! Please! {days}!","My hands are shaking. {days} left!"];
+MT_SUP_STATE.d5=["{days} for {t}. Still fine. Still fine!","Let's wrap up {t} soon, okay?","{days} left. I'm calm. Totally calm.","Could we finish {t} a bit quicker?","Let's pick up the pace on {t}, people."];
+MT_SUP_STATE.today=MT_SUP_STATE.today.concat(["TODAY!! {T} is DUE TODAY!!","It's over! Or maybe not! WORK!","Hours, we have hours!! {T}!","Please, I beg you, finish {t}!"]);
+MT_SUP_STATE.over=["{T} is {days} late. I'm furious.","How could we miss {t}?!","I'm so disappointed...","*sigh* {T}... overdue.","Unacceptable! {T} is {days} late!","I trusted you with {t}...","Why does everything go wrong?","Don't talk to me. {T} is late.","Oh, {t}... my reputation..."];
+MT_SUP_STATE.done=["We did it! {T} is finished!","{T} is done! Drinks on me!","Best team ever. {T} shipped!","I can finally relax. {T} is done.","Look at us! {T} is done!","Woohoo! {T}, complete!","Time to celebrate {t}!","No more deadlines. Well, for a minute."];
+const MT_SUP2W_S={
+  d5:[["{T} needs to speed up a little, okay?",["We'll do our best!","Sure, {sup}.","Yes boss.","Understood."]],["Can we finish {t} sooner, maybe?",["Define sooner.","We'll try.","We're on it."]],["{days}. We can do this. Right?",["Right!","Probably.","Absolutely, {sup}."]]],
+  d3:[["Only {days} left! Are we ready?!",["Calm down, {sup}!","Almost, almost.","Define ready.","Breathe!"]],["Please tell me {t} is almost done.",["Almost done-ish.","We're close, promise.","Ask me tomorrow."]],["I haven't slept! {days}!",["You look tired.","Have a coffee.","Nap time, {sup}?"]]],
+  d1:[["ONE DAY LEFT! Work, work, work!",["We ARE working!","Calm down, {sup}!","Yes, yes, {sup}!","Why are you sweating?"]],["We're doomed! {T} is tomorrow!",["We'll make it!","Breathe, boss.","Don't panic. Okay, panic a little."]],["Please, faster, I'm begging!",["Fastest we can!","We're giving everything!","Do you want to hold the rake?"]]],
+  today:[["TODAY! IT'S TODAY!",["We know, {sup}!","We're on it!","Please sit down."]],["Is {t} ready?! IS IT?!",["Nearly!","Working on it!","Give us an hour!"]]],
+  over:[["{T} is {days} late. I'm so angry.",["Sorry, {sup}...","We tried our best.","We'll fix it.","Please don't shout."]],["I'm very disappointed.",["We're sorry.","We'll do better.","Do you want some tea?"]],["How did this happen?!",["It was the weather!","The trees were slow.","Not our fault... okay, maybe."]]],
+  done:[["{T} is done! Great job, everyone!",["We did it!","Thank you, {sup}!","Party time!","Best boss ever."]],["Drinks are on me tonight!",["Yes!!","Finally!","You're the best, {sup}!"]],["Take the rest of the day off!",["Really?!","Can we do that?","I love you, {sup}."]],["I'm so proud of this team.",["Aw!","We're proud too.","Group hug!"]]]
+};
+const MT_W2SUP_S={
+  d5:[["{sup}, we'll make it in time!",["I hope so.","Please do.","Faster, faster!"]],["{days} is plenty, {sup}.",["Don't jinx it.","Plenty is relative.","Okay. Okay. I'm calm."]]],
+  d3:[["{sup}, you look pale...",["I'm fine! {days}!","Don't look at me, work!","I'm not pale, you're slow!"]],["Relax, {sup}, it's {days}.",["Relax?! Relax?!","I can't!","Okay. Deep breath."]]],
+  d1:[["Boss, please calm down!",["I AM CALM!","I can't!","Calm is for after the deadline!"]],["We're working as fast as we can, {sup}!",["Faster!","Thank you. Faster!","I know. I'm sorry, I'm panicking."]]],
+  today:[["Almost there, {sup}!",["Hurry!!","Hold your breath!","Don't say almost!"]],["It's going to be fine, {sup}!",["It had better be!","Don't say that, you'll jinx it!","Please be right."]]],
+  over:[["Sorry about {t}, {sup}.",["Sorry doesn't ship updates.","I know. I know...","It's not your fault. Mostly.","*sigh*"]],["Maybe next time, {sup}?",["There's no next time!","Hmph.","Maybe."]]],
+  done:[["Congratulations, {sup}!",["Thank you!! We did it!","Couldn't have done it without you!","Cheers!"]],["{T} is done! Time to celebrate!",["Absolutely!","Cake for everyone!","Yes!!"]],["Great work, {sup}!",["You too!","Group effort!","Thanks!"]]]
+};
+const MT_W_SUPMUT_S={d1:["{sup} is sweating. A lot.","{sup} has been pacing for hours.","Don't make eye contact with {sup} today."],d3:["{sup} looks nervous.","{sup} hasn't blinked in an hour."],today:["{sup} is a nervous wreck.","Someone get {sup} some tea."],over:["Don't talk to {sup} today.","{sup} is NOT happy.","I hid behind a tree. {sup} is angry."],done:["{sup} is smiling. It's weird.","{sup} brought cake!","Best day with {sup} ever."]};
+const MT_W_GRAVE=["Rest in peace, {name}.","Poor {name}. Missed the deadline.","Moment of silence for {name}.","Let's not miss deadlines, folks.","{name} would have wanted us to finish.","I still hear {name} sighing sometimes.","Flowers for {name}. Metaphorically."];
 function mtTrend(pid){
   const today=todayStr(), a=datePlusDays(today,-29), b=datePlusDays(today,-59);
   let recent=0, prev=0;
@@ -13693,12 +13740,14 @@ function mtStartScene(root){
   const sups=mtSupList();
   const supCtx=sd=>{ const n=motivationDeadlineDays(sd.date), an=Math.abs(n), sj=sd.subject||sd.title||'the project';
     const t=sd.kind==='update'?`the ${sj} update`:(sd.kind==='project'?`the ${sj} project`:sj);
-    return {n:an,days:an+' day'+(an===1?'':'s'),t,s:sj,state:n<0?'over':(n===0?'today':(n===1?'tomorrow':(n<=7?'near':'far')))}; };
+    return {n:an,days:an+' day'+(an===1?'':'s'),t,s:sj,state:sd.done?'done':(n<0?'over':(n===0?'today':(n===1?'d1':(n<=3?'d3':(n<=5?'d5':(n<=7?'near':'far'))))))}; };
   const subst=(text,sd,pn)=>{ const c=supCtx(sd);
     const r=String(text).replace(/\{sup\}/g,pn||sd.name).replace(/\{days\}/g,c.days).replace(/\{n\}/g,c.n)
       .replace(/\{T\}/g,c.t.charAt(0).toUpperCase()+c.t.slice(1)).replace(/\{t\}/g,c.t).replace(/\{s\}/g,c.s);
     return r.charAt(0).toUpperCase()+r.slice(1); };
-  const supSolo=sd=>{ const st=supCtx(sd).state; const pool=(Math.random()<0.3?MT_SUP_GEN:MT_SUP_STATE[st]); return subst(fresh(pool),sd); };
+  const supSolo=sd=>{ const st=supCtx(sd).state; const urgent=['d1','d3','today','over','done'].includes(st); const pool=(Math.random()<(urgent?0.1:0.3)?MT_SUP_GEN:MT_SUP_STATE[st]); return subst(fresh(pool),sd); };
+  const tagText=sd=>{ const n=motivationDeadlineDays(sd.date); return sd.name+(sd.done?' (done)':` (${n}d)`); };
+  const stPool=(sd,base,map)=>{ const st=supCtx(sd).state; return (map[st]&&Math.random()<(st==='done'?0.85:0.7))?map[st]:base; };
   const pickDlg=list=>{ const c=list.filter(p=>!recent.includes(p[0])); const p=(c.length?c:list)[Math.floor(Math.random()*(c.length||list.length))]; recent.push(p[0]); if(recent.length>16) recent.shift(); return p; };
   const speakDlg=(order,dlg)=>{
     let delay=0;
@@ -13713,7 +13762,7 @@ function mtStartScene(root){
   const greetSup=(a,b)=>{
     if(a.sup&&b.sup) return speakDlg([a,b],pickDlg(MT_SUPSUP));
     const sv=a.sup?a:b, wk=a.sup?b:a;
-    if(Math.random()<0.5) speakDlg([sv,wk],pickDlg(MT_SUP2W)); else speakDlg([wk,sv],pickDlg(MT_W2SUP));
+    if(Math.random()<0.5) speakDlg([sv,wk],pickDlg(stPool(sv.sup,MT_SUP2W,MT_SUP2W_S))); else speakDlg([wk,sv],pickDlg(stPool(sv.sup,MT_W2SUP,MT_W2SUP_S)));
   };
   const supTrip=w=>{
     if(!alive(w)) return;
@@ -13723,7 +13772,9 @@ function mtStartScene(root){
     else tx=50+Math.random()*(rowW-100);
     tx=Math.max(HALF,Math.min(rowW-HALF,tx));
     place(w,layer);
-    const dist=Math.abs(tx-w.x), sp=w.speed*(0.95+Math.random()*0.1), dur=Math.max(0.4,dist/sp);
+    const st0=supCtx(w.sup).state, mult=(st0==='d1'||st0==='today')?1.3:(st0==='d3'?1.15:(st0==='over'?0.8:1));
+    const tg=w.el.querySelector('.mt-nametag'); if(tg) tg.textContent=tagText(w.sup);
+    const dist=Math.abs(tx-w.x), sp=w.speed*mult*(0.95+Math.random()*0.1), dur=Math.max(0.4,dist/sp);
     w.el.className='mt-worker sup '+layer+(tx<w.x?' face-left':'')+' walking';
     w.el.style.setProperty('--step',(0.6*29/sp).toFixed(2)+'s');
     setX(w,tx,dur); w.x=tx;
@@ -13744,11 +13795,34 @@ function mtStartScene(root){
   }
   sups.forEach(sd=>{
     const el=document.createElement('div'); el.className='mt-worker sup';
-    el.innerHTML=mtSupSVG(sd.look,K)+`<span class="mt-nametag"></span>`; el.querySelector('.mt-nametag').textContent=sd.name; row.appendChild(el);
+    el.innerHTML=mtSupSVG(sd.look,K)+`<span class="mt-nametag"></span>`; el.querySelector('.mt-nametag').textContent=tagText(sd); row.appendChild(el);
     const w={el,sup:sd,x:60+Math.random()*Math.max(200,row.scrollWidth-120),layer:'front',speed:29*0.78*(0.92+Math.random()*0.16),bubble:null,up:false};
     el.style.setProperty('--step',(0.6*29/w.speed).toFixed(2)+'s');
     place(w,Math.random()<0.5?'front':'back'); setX(w,w.x,0); workers.push(w);
   });
+  const graves=(motivationGameState().graves||[]);
+  const mutterLine=()=>{
+    if(graves.length&&Math.random()<0.18){ const gr=graves[Math.floor(Math.random()*graves.length)]; return fresh(MT_W_GRAVE).replace(/\{name\}/g,gr.name).replace(/^([a-z])/,m=>m.toUpperCase()); }
+    if(sups.length&&Math.random()<0.28){ const sd=sups[Math.floor(Math.random()*sups.length)]; const st=supCtx(sd).state; const pool=(MT_W_SUPMUT_S[st]&&Math.random()<0.6)?MT_W_SUPMUT_S[st]:MT_W_SUPMUT; return subst(fresh(pool),sd); }
+    return fresh(MT_MUTTER);
+  };
+  const KL={update:'update',product:'new product',project:'project'};
+  const graveEls=graves.map(gr=>{
+    const el=document.createElement('div'); el.className='mt-grave'; el.innerHTML=mtGraveSVG(); row.appendChild(el);
+    el.addEventListener('mouseenter',()=>mtShowTip(el,`<b>Here lies ${escapeHtml(gr.name)}</b><div class="mt-tip-row"><span>Supervisor of</span><span>${escapeHtml(gr.subject||gr.title||'')} (${KL[gr.kind]||'project'})</span></div><div class="mt-tip-row"><span>Deadline</span><span>${escapeHtml(motivationShortDate(gr.date))}</span></div><div class="mt-tip-row"><span>Passed away</span><span>${escapeHtml(motivationShortDate(gr.diedOn||gr.date))}</span></div><div style="opacity:.6;margin-top:4px">Missed the deadline. RIP.</div>`));
+    el.addEventListener('mouseleave',mtHideTip);
+    return {el,gr};
+  });
+  const placeGraves=()=>{
+    if(!graveEls.length) return;
+    const g=geom(), W=row.scrollWidth, bot=g[0].below+8;
+    graveEls.forEach(({el,gr})=>{
+      let x=50+gr.x*Math.max(10,W-100);
+      g.forEach(T=>{ const r=38*T.s+22; if(Math.abs(x-T.cx)<r) x=T.cx+(x>=T.cx?1:-1)*r; });
+      x=Math.max(30,Math.min(W-30,x)); el.style.left=(x-17)+'px'; el.style.bottom=bot+'px';
+    });
+  };
+  placeGraves();
   const acts=['water','rake','dig','prune','ladder'];
   const trip=w=>{
     if(!alive(w)) return;
@@ -13769,7 +13843,7 @@ function mtStartScene(root){
     w.el.className='mt-worker '+layer+(tx<w.x?' face-left':'')+' walking';
     w.el.style.setProperty('--step',(0.6*29/sp).toFixed(2)+'s');
     setX(w,tx,dur); w.x=tx;
-    if(!toTree && Math.random()<0.16) setTimeout(()=>{ if(alive(w)&&!w.bubble) say(w,(sups.length&&Math.random()<0.28)?subst(fresh(MT_W_SUPMUT),sups[Math.floor(Math.random()*sups.length)]):fresh(MT_MUTTER)); },600+Math.random()*1500);
+    if(!toTree && Math.random()<0.16) setTimeout(()=>{ if(alive(w)&&!w.bubble) say(w,mutterLine()); },600+Math.random()*1500);
     setTimeout(()=>{
       if(!alive(w)) return;
       w.el.classList.remove('walking');
@@ -14969,14 +15043,38 @@ function motivationDeadlineMetrics(){
   const list=(motivationGameState().deadlines||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   return list.map(d=>{
     const n=motivationDeadlineDays(d.date);
-    const value=n<0?`${Math.abs(n)}d over`:(n===0?'Today':`${n} day${n===1?'':'s'}`);
-    return `<div class="motivation-metric motivation-deadline-metric" data-deadline-id="${escapeAttr(d.id)}">
+    const value=d.done?'Done ✓':(n<0?`${Math.abs(n)}d over`:(n===0?'Today':`${n} day${n===1?'':'s'}`));
+    return `<div class="motivation-metric motivation-deadline-metric${d.done?' is-done':''}" data-deadline-id="${escapeAttr(d.id)}">
+      <button type="button" class="motivation-deadline-done" data-deadline-done="${escapeAttr(d.id)}" aria-label="${d.done?'Reopen deadline':'Mark as done'}" title="${d.done?'Reopen deadline':'Mark as done'}">${d.done?'↺':'✓'}</button>
       <button type="button" class="motivation-deadline-edit" data-deadline-edit="${escapeAttr(d.id)}" aria-label="Edit deadline" title="Edit deadline">✎</button>
       <button type="button" class="motivation-deadline-remove" data-deadline-remove="${escapeAttr(d.id)}" aria-label="Remove deadline" title="Remove deadline">×</button>
       <span class="motivation-metric-label">${escapeHtml(d.title)}${d.supervisor&&d.supervisor.name?`<span class="motivation-deadline-sup-badge" title="Supervisor: ${escapeAttr(d.supervisor.name)}">👔</span>`:''}</span>
-      <strong class="motivation-metric-value"${n<0?' style="color:#E2725B"':''}>${value}</strong>
+      <strong class="motivation-metric-value"${d.done?' style="color:#5BB974"':(n<0?' style="color:#E2725B"':'')}>${value}</strong>
       ${d.description?`<span class="motivation-metric-sub">${escapeHtml(d.description)}</span>`:''}
     </div>`;
+  });
+}
+function mtToggleDeadlineDone(id){
+  const g=motivationGameState(); const d=(g.deadlines||[]).find(x=>x.id===id); if(!d) return;
+  if(d.done){ d.done=false; persist(); renderTabContent(); return; }
+  const modal=showSalesGlobalModal(`
+    <div class="sales-global-modal-head">
+      <div><strong>Mark as done?</strong><span>${escapeHtml(d.title)}</span></div>
+      <button type="button" class="sales-global-modal-close" aria-label="Close">×</button>
+    </div>
+    <p class="sales-global-modal-copy">Do you really want to confirm that this deadline is finished?${d.supervisor&&d.supervisor.name?` ${escapeHtml(d.supervisor.name)} will be very happy.`:''} You can reopen it later.</p>
+    <div class="motivation-work-editor-actions">
+      <button type="button" class="btn secondary" id="mdnCancel">Not yet</button>
+      <button type="button" class="btn primary" id="mdnOk">Yes, it's done</button>
+    </div>`);
+  if(!modal) return;
+  const close=()=>closeSalesGlobalModal();
+  modal.querySelector('.sales-global-modal-close').addEventListener('click',close);
+  modal.querySelector('#mdnCancel').addEventListener('click',close);
+  modal.querySelector('#mdnOk').addEventListener('click',async()=>{
+    d.done=true; d.doneAt=motivationToday();
+    g.graves=(g.graves||[]).filter(x=>x.deadlineId!==d.id);
+    await persist(); close(); renderTabContent();
   });
 }
 function openMotivationDeadlineEditor(editId){
@@ -15002,6 +15100,7 @@ function openMotivationDeadlineEditor(editId){
       <label class="sales-global-modal-field"><span>Supervisor name</span><input type="text" id="mdlSupName" maxlength="20" placeholder="e.g. Mrs. Hartmann" value="${escapeAttr(exSup?exSup.name:'')}"></label>
       <div class="mdl-chips" id="mdlKinds">${KINDS.map(k=>`<button type="button" class="mdl-chip${k[0]===kind?' on':''}" data-kind="${k[0]}">${k[1]}</button>`).join('')}</div>
       <label class="sales-global-modal-field"><span id="mdlSubjLabel"></span><input type="text" id="mdlSubj" maxlength="40" value="${escapeAttr(exSup?(exSup.subject||''):'')}"></label>
+      <label class="mdl-check" style="margin-top:2px"><input type="checkbox" id="mdlMortal"${exSup&&exSup.mortal?' checked':''}> Supervisor dies if the deadline passes without being marked done</label>
       <div class="mdl-look"><div class="mdl-prev sup-static" id="mdlPrev"></div><div class="mdl-look-btns"><button type="button" class="btn secondary" id="mdlShuffle">🎲 Shuffle look</button><button type="button" class="btn secondary" id="mdlSkin">🎨 Skin color</button><button type="button" class="btn secondary" id="mdlHair">💇 Hair color</button><button type="button" class="btn secondary" id="mdlGlasses"></button></div></div>
     </div>
     <div class="motivation-work-editor-actions">
@@ -15037,7 +15136,7 @@ function openMotivationDeadlineEditor(editId){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ q('#mdlDate').focus(); return; }
     if(supOn && !sname){ q('#mdlSupName').focus(); return; }
     if(supOn && !subj){ q('#mdlSubj').focus(); return; }
-    const supervisor=supOn?{name:sname,kind,subject:subj,look:JSON.parse(JSON.stringify(look))}:null;
+    const supervisor=supOn?{name:sname,kind,subject:subj,mortal:q('#mdlMortal').checked,look:JSON.parse(JSON.stringify(look))}:null;
     const desc=q('#mdlDesc').value.trim();
     if(ex){ ex.title=title; ex.date=date; ex.description=desc; ex.supervisor=supervisor; }
     else g.deadlines.push({id:uid('dl'),title,date,description:desc,supervisor});
@@ -15048,6 +15147,7 @@ function openMotivationDeadlineEditor(editId){
 function wireMotivationDeadlineEvents(){
   const add=document.getElementById('motivationDeadlineAddBtn');
   if(add) add.addEventListener('click',openMotivationDeadlineEditor);
+  document.querySelectorAll('[data-deadline-done]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); mtToggleDeadlineDone(b.dataset.deadlineDone); }));
   document.querySelectorAll('[data-deadline-edit]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); openMotivationDeadlineEditor(b.dataset.deadlineEdit); }));
   document.querySelectorAll('[data-deadline-remove]').forEach(b=>b.addEventListener('click',async e=>{
     e.stopPropagation();
