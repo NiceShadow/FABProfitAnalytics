@@ -184,6 +184,24 @@
   .motivation-deadline-metric{position:relative;}
   .motivation-deadline-remove{position:absolute;top:3px;right:5px;background:none;border:none;color:var(--muted2);font-size:13px;line-height:1;cursor:pointer;opacity:0;transition:.15s;padding:0 2px;}
   .motivation-deadline-metric:hover .motivation-deadline-remove{opacity:.8;}
+  .motivation-deadline-edit{position:absolute;top:3px;right:20px;background:none;border:none;color:var(--muted2);font-size:11px;line-height:1.3;cursor:pointer;opacity:0;transition:.15s;padding:0 2px;}
+  .motivation-deadline-metric:hover .motivation-deadline-edit{opacity:.8;}
+  .motivation-deadline-edit:hover{color:var(--gold);opacity:1;}
+  .motivation-deadline-sup-badge{display:inline-block;margin-left:4px;font-size:9px;opacity:.7;}
+  .mdl-check{display:flex !important;align-items:center;justify-content:flex-start;gap:8px;margin:12px 0 4px;font:600 12px 'Inter',sans-serif !important;text-transform:none !important;letter-spacing:0 !important;color:var(--text,#e8e8ea);cursor:pointer;}
+  .mdl-check input{width:auto !important;flex:0 0 auto;margin:0;}
+  .mdl-sup{margin-top:8px;padding:12px;border:1px solid rgba(217,164,65,.28);border-radius:12px;background:rgba(217,164,65,.05);display:none;}
+  .mdl-sup.on{display:block;}
+  .mdl-chips{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap;}
+  .mdl-chip{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--muted2,#aaa);font:600 11px 'Inter',sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer;transition:.15s;}
+  .mdl-chip.on{background:rgba(217,164,65,.18);border-color:rgba(217,164,65,.6);color:#F0D68A;}
+  .mdl-look{display:flex;align-items:center;gap:14px;margin-top:6px;}
+  .mdl-prev{width:96px;height:84px;border-radius:12px;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .sup-static .mt-arm-f{transform:rotate(-60deg);}
+  .mt-worker.sup .mt-arm-f{animation:none !important;transform:rotate(-60deg) !important;}
+  .mt-nametag{position:absolute;left:50%;bottom:100%;margin-bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 8.5px 'Inter',sans-serif;color:#EBD9A2;background:rgba(18,20,26,.72);padding:1px 6px;border-radius:6px;letter-spacing:.02em;}
+  .mt-bubble.sup{background:#F7E7B8;border:1px solid #D9A441;}
+  .mt-bubble.sup::after{background:#F7E7B8;border-right:1px solid #D9A441;border-bottom:1px solid #D9A441;}
   .motivation-deadline-remove:hover{color:#E2725B;opacity:1;}
   @media(max-width:700px){.motivation-metrics{grid-template-columns:1fr !important;}}
 
@@ -13426,6 +13444,108 @@ Object.assign(MT_TREE_LINES,{
   cheap:MT_TREE_LINES.cheap.concat(["Small leaves, but many. That's {n}.","{n} might be cheap, but it's lovable.","Low price, high spirits at {n}.","Every leaf counts, even on {n}.","{n}: the people's tree."]),
   generic:MT_TREE_LINES.generic.concat(["Whoever planted this knew what they were doing.","You're doing great, tree.","Grow, baby, grow.","You've got good roots.","A tree a day keeps the doctor away. Or something.","Hi tree. Hi leaves.","Look at that bark. Gorgeous.","I'll be back tomorrow, tree.","Sometimes I think the trees are growing on purpose.","What does a tree think about all day?","These trees are the real bosses.","Is this one leaning a bit?","This one smells like money.","If I were a tree, I'd be this one.","Branch by branch, we get there.","Every leaf has a story.","Don't tell the others, but this one's my favourite today.","The roots are strong here.","The bark is nice and rough today.","Look at the shade this one makes!"])
 });
+/* ----- supervisors ----- */
+const MT_SUP_PAL={skin:MT_PAL.skin,hair:['#1E1712','#3A2618','#5A3A22','#8C5A2B','#B9B9B9','#7A2F22','#D1B27A'],
+  suit:['#2F3A4F','#3B3B45','#4A2F3A','#2E4A45','#5A4A3A','#1F2937','#6B2E3A','#46505E'],
+  shirt:['#F4F1EA','#DCE8F5','#F5E3E8','#E6F0E3','#F3E9C9'],tie:['#C0392B','#D9A441','#2F6FA0','#7A4BA0','#2E8B6A','#B5452E']};
+function mtSupRandomLook(){
+  const pick=a=>a[Math.floor(Math.random()*a.length)], female=Math.random()<0.5;
+  return {female,skin:pick(MT_SUP_PAL.skin),hair:pick(MT_SUP_PAL.hair),hairStyle:Math.floor(Math.random()*4),suit:pick(MT_SUP_PAL.suit),
+    shirt:pick(MT_SUP_PAL.shirt),tie:pick(MT_SUP_PAL.tie),glasses:Math.random()<0.45,beard:!female&&Math.random()<0.35,helmet:Math.random()<0.3};
+}
+function mtSupList(){
+  return (motivationGameState().deadlines||[]).filter(d=>d.supervisor&&d.supervisor.name).map(d=>({id:d.id,name:d.supervisor.name,look:d.supervisor.look||mtSupRandomLook(),
+    kind:d.supervisor.kind||'project',subject:d.supervisor.subject||d.title,title:d.title,date:d.date}));
+}
+function mtSupSVG(L,k){
+  const F=!!L.female, dark='rgba(0,0,0,.22)', hs=L.hairStyle|0;
+  const leg=(x)=>`<g transform="translate(${x} 46)"><g class="mt-leg ${x<20?'mt-leg-a':'mt-leg-b'}"><rect x="-3.2" y="0" width="6.4" height="19" rx="2.6" fill="${F?'#2b2b33':L.suit}"/><rect x="-3.6" y="16.2" width="9.6" height="5.6" rx="2.4" fill="#1c1c20"/></g></g>`;
+  const arm=(x,cls,extra)=>`<g transform="translate(${x} 30)"><g class="mt-arm ${cls}"><rect x="-2.9" y="-1" width="5.8" height="15" rx="2.9" fill="${L.suit}"/>${extra||''}<circle cx="0" cy="14.8" r="3" fill="${L.skin}"/></g></g>`;
+  const clip=`<g transform="translate(0 14.8) rotate(60)"><rect x="-.5" y="-11" width="9.4" height="12.6" rx="1.2" fill="#8a5a2b"/><rect x=".6" y="-9.6" width="7.2" height="10" fill="#F4F1EA"/><rect x="2.6" y="-11.8" width="3.2" height="2" rx=".7" fill="#9aa1aa"/><path d="M1.8 -7 h4.8 M1.8 -4.8 h4.8 M1.8 -2.6 h3" stroke="#9aa1aa" stroke-width=".7"/></g>`;
+  let back='', front='';
+  if(F){
+    if(hs===0) back=`<path d="M10.4 15 C9.4 22 10.2 27 12.4 28.6 L27.6 28.6 C29.8 27 30.6 22 29.6 15Z" fill="${L.hair}"/>`;
+    else if(hs===1) back=`<path d="M10.4 15 C8.4 26 9.2 38 12.4 44 L27.6 44 C30.8 38 31.6 26 29.6 15Z" fill="${L.hair}"/>`;
+    else if(hs===2) back=`<circle cx="20" cy="4.6" r="4.4" fill="${L.hair}"/>`;
+    front=`<path d="M11.4 16.4 C10.8 8.6 29.2 8.6 28.6 16.4 C26 12.8 14 12.8 11.4 16.4Z" fill="${L.hair}"/>`+(hs===3?`<path d="M11 17 C10 8 28 7 29 15 C25 10.6 17 11 13.4 15.4Z" fill="${L.hair}"/>`:'');
+  }else{
+    if(hs===0) front=`<path d="M11.4 15.6 C11 8.8 29 8.8 28.6 15.6 C26.5 12.6 13.5 12.6 11.4 15.6Z" fill="${L.hair}"/>`;
+    else if(hs===1) front=`<path d="M11 16 C10 7.6 28 7 29 15.6 C27 12 20 11 14 13.2 C12.6 13.8 11.6 15 11 16Z" fill="${L.hair}"/><path d="M18 11.6 C20 11.2 22 11.6 24 12.6" stroke="rgba(0,0,0,.25)" stroke-width=".7" fill="none"/>`;
+    else if(hs===2) front=`<path d="M11.2 18 C10.4 13 12 11.4 13.4 12 L13.4 18Z" fill="${L.hair}"/><path d="M28.8 18 C29.6 13 28 11.4 26.6 12 L26.6 18Z" fill="${L.hair}"/><path d="M14 11.4 C17 9.6 23 9.6 26 11.4" stroke="${L.hair}" stroke-width="1.1" fill="none" opacity=".6"/>`;
+    else front=[14,17,20,23,26].map((x,i)=>`<circle cx="${x}" cy="${i%2?8.6:10.2}" r="3.4" fill="${L.hair}"/>`).join('');
+  }
+  const beard=(!F&&L.beard)?`<path d="M12.6 18.6 C12.6 27 27.4 27 27.4 18.6 C25 22.6 15 22.6 12.6 18.6Z" fill="${L.hair}"/>`:'';
+  const glasses=L.glasses?`<g fill="rgba(255,255,255,.14)" stroke="#2b2b2b" stroke-width=".9"><circle cx="17.8" cy="16.8" r="2.5"/><circle cx="23.2" cy="16.8" r="2.5"/></g><path d="M20.3 16.8 h-.6" stroke="#2b2b2b" stroke-width=".9"/>`:'';
+  const helmet=L.helmet?`<path d="M11.2 12.6 C11.4 3.8 28.6 3.8 28.8 12.6 Z" fill="#F4F4EE"/><rect x="10" y="11.6" width="20" height="2.6" rx="1.3" fill="#F4F4EE"/><rect x="18.4" y="4.6" width="3.2" height="7" fill="rgba(0,0,0,.12)"/>`:'';
+  const body=F
+    ?`<rect x="9" y="27" width="22" height="21" rx="7" fill="${L.suit}"/><path d="M10 45 L30 45 L32 58 L8 58 Z" fill="${L.suit}"/><path d="M10 45 L30 45" stroke="${dark}" stroke-width="1"/><path d="M15.4 27.8 L20 37 L24.6 27.8 Z" fill="${L.shirt}"/><path d="M20 37 L20 46" stroke="${dark}" stroke-width=".9"/><circle cx="20" cy="40.4" r=".9" fill="#E9D7A0"/>`
+    :`<rect x="9" y="27" width="22" height="22" rx="6" fill="${L.suit}"/><path d="M15.6 27.6 L20 38.4 L24.4 27.6 Z" fill="${L.shirt}"/><path d="M20 29.4 L18.2 31.4 L20 40 L21.8 31.4 Z" fill="${L.tie}"/><path d="M20 38.4 L20 49" stroke="${dark}" stroke-width=".9"/><circle cx="20" cy="43.4" r=".9" fill="#E9D7A0"/>`;
+  const badge=`<rect x="24.2" y="33" width="4.4" height="2.8" rx=".7" fill="#E9D7A0"/>`;
+  const faceExtra=F?`<circle cx="15.6" cy="19.4" r="1.7" fill="#E7788A" opacity=".35"/><circle cx="24.4" cy="19.4" r="1.7" fill="#E7788A" opacity=".35"/>`:'';
+  return `<svg class="mt-w-svg" viewBox="0 0 84 72" width="${Math.round(84*k)}" height="${Math.round(72*k)}" aria-hidden="true"><g transform="translate(22 0)">
+    <ellipse cx="20" cy="69" rx="12.5" ry="2.7" fill="#000" opacity=".32"/>
+    <g class="mt-bob">
+      ${leg(14)}${leg(26)}
+      ${arm(10.5,'mt-arm-b','')}
+      ${back}
+      ${body}${badge}
+      <rect x="17.4" y="22" width="5.2" height="6.4" rx="2" fill="${L.skin}"/>
+      <circle cx="20" cy="17" r="8.7" fill="${L.skin}"/>
+      ${front}
+      <circle cx="23.2" cy="16.8" r="1.2" fill="#2b2b2b"/><circle cx="17.8" cy="16.8" r="1.2" fill="#2b2b2b"/>
+      ${glasses}
+      <path d="M18.4 20.8 Q21 22.8 23.6 20.8" stroke="${F?'#C4566A':'#8a4b3a'}" stroke-width="1.05" fill="none" stroke-linecap="round"/>
+      ${beard}${faceExtra}${helmet}
+      ${arm(29.5,'mt-arm-f',clip)}
+    </g>
+  </g></svg>`;
+}
+const MT_SUP_STATE={
+  far:["{T} is on track. Keep it that way.","Plenty of time for {t}. Don't get comfortable.","{days} for {t}. Use them wisely.","Let's not leave {t} for the last minute.","Steady progress on {t}, please.","I like where {t} is heading."],
+  near:["Only {days} left for {t}.","{T}: {days}. The clock is ticking.","{days} until {t}. Pace yourselves, but hurry.","I'm watching the calendar. {T} is close.","{T} needs us at full speed.","The deadline for {t} is {days} away. Just saying."],
+  tomorrow:["{T} is due tomorrow!","One more day for {t}. Focus!","Tomorrow is {t} day. No pressure. Some pressure.","Last stretch before {t}!"],
+  today:["{T} is due today!","Today's the day for {t}!","All hands on {t}, today!","It's now or never for {t}."],
+  over:["{T} is {days} late. Let's catch up.","We're {days} behind on {t}.","Overdue is just a state of mind. Let's finish {t}.","{T} is {days} overdue. Let's wrap it up."]
+};
+const MT_SUP_GEN=["Keep up the good work!","Nice job, everyone.","Productivity looks great today.","Remember to take breaks. After the deadline.","Coffee is on me. Later.","Quality over speed. But also speed.","Good trees, good team.","Don't forget to hydrate.","Let's hit those targets!","I believe in this team.","Good, good. Carry on.","Hmm. Interesting tree.","Let me check my notes...","Chop chop!","Let's stay focused."];
+const MT_SUP2W=[
+  ["Morning, team! How's {t} going?",["On it, boss!","Growing nicely!","Slowly but surely.","We're on it, {sup}.","Don't ask. Ha, just kidding."]],
+  ["Can we speed things up a bit?",["Define 'bit'.","I'm doing my best!","Trees grow at their own pace.","Sure, I'll run. Slowly.","Sure thing, {sup}!"]],
+  ["Remember: {t} is the priority.",["Priority noted.","Yes, {sup}!","What about lunch?","Aye aye."]],
+  ["Great job, keep it up!",["Thanks, {sup}!","Thank you! Any bonus?","We try!","Tell that to my back."]],
+  ["Everything under control?",["Under control-ish.","Always.","Define control.","Absolutely, {sup}."]],
+  ["Time is money, folks.",["And leaves are money too.","Then let me work!","Wise words, {sup}.","So is lunch."]],
+  ["Anyone need anything?",["A raise?","More hands.","A bigger ladder.","Nope, all good!","Snacks."]],
+  ["Don't forget the safety rules.",["Always safe!","Safety first, {sup}.","What rules?","Hat is on, boss."]],
+  ["Coffee break at four. You've earned it.",["Best boss ever!","Yes!!","Can we start it now?","Four? That's hours away!"]],
+  ["Let's make {t} the best one yet.",["Let's do it!","Big plans, {sup}!","We'll bring our best leaves."]],
+  ["{days} for {t}. Any blockers?",["Only the weather.","None, {sup}.","A very stubborn tree.","Does lunch count?"]],
+  ["Quick sync later?",["Sure, {sup}.","Is it a meeting that could be an email?","Over lunch?","Always."]]
+];
+const MT_W2SUP=[
+  ["Morning, {sup}!",["Morning!","Good morning. Productive day ahead.","Morning. Coffee yet?","Hello! Keep it up."]],
+  ["Hi {sup}! Everything fine?",["All good, thanks.","As long as the deadline holds.","Fine. Keep going!","Yes, thank you."]],
+  ["{sup}, how's {t}?",["On schedule. Mostly.","Looking good. Keep growing.","Needs your help, actually.","Don't ask... or do. Ask."]],
+  ["Boss! Nice suit!",["Thanks, it's a loaner.","I know.","Thank you. Keep working.","Careful, muddy hands."]],
+  ["Hey {sup}, break soon?",["After the deadline.","In an hour. Maybe two.","Soon. Maybe.","When {t} is done."]],
+  ["Need anything, {sup}?",["Just results.","Nothing, thank you.","More leaves, please.","A miracle, maybe."]],
+  ["We're working on it, {sup}!",["I can see that, thanks.","Faster, please. Kidding. Sort of.","Good, good."]],
+  ["Lovely clipboard, {sup}.",["Thank you. My pride.","It contains many deadlines.","It's mostly doodles."]],
+  ["The trees are growing, {sup}!",["Wonderful news.","Excellent. And {t}?","Grow faster, trees!"]],
+  ["Good luck with {t}, {sup}!",["Thanks. We'll need it.","Luck is for the unprepared. Thanks though.","We'll do it together."]],
+  ["Boss, can we get a bigger ladder?",["I'll put it on the list.","I'll think about it.","Use the small one carefully."]],
+  ["Hey {sup}, {days} left, right?",["Don't remind me.","Right. Mind the clock.","Exactly. Let's go."]]
+];
+const MT_SUPSUP=[
+  ["How's your deadline?",["Looming.","Under control.","Don't ask.","On track. You?"]],
+  ["Meeting later?",["Always meetings.","Make it brief.","I'll bring coffee."]],
+  ["Seen the numbers?",["I always look at the numbers.","Not today.","Great, trust me."]],
+  ["Do you think they work hard enough?",["Shh, they can hear.","They're perfect.","Harder is possible."]],
+  ["Nice suit.",["You too.","It's the same suit.","Thanks, Italian wool."]],
+  ["Morning, {sup}.",["Morning. Busy?","Hello. How's {t}?","Morning."]],
+  ["Our teams are doing well.",["Indeed.","Let's keep it that way.","Don't jinx it."]]
+];
+const MT_W_SUPMUT=["Is {sup} watching?","{sup} wants {t} done. We want lunch.","I think {sup} just looked at me.","Must look busy, {sup} is near.","{sup} is actually nice, you know.","Another day, another deadline with {sup}.","{days} for {t}. Gulp.","Don't tell {sup}, but I like this tree more.","{sup} loves that clipboard.","If {sup} asks, I was working."];
 function mtTrend(pid){
   const today=todayStr(), a=datePlusDays(today,-29), b=datePlusDays(today,-59);
   let recent=0, prev=0;
@@ -13524,13 +13644,13 @@ function mtStartScene(root){
   const posBubbles=()=>{
     raf=0; if(!sceneAlive()) return;
     const rr=row.getBoundingClientRect(), padB=rr.top+row.clientHeight;
-    bubbles.forEach(b=>{ const r=b.w.el.getBoundingClientRect(); b.el.style.left=(r.left-rr.left+row.scrollLeft+r.width/2)+'px'; b.el.style.bottom=(padB-r.top+3)+'px'; });
+    bubbles.forEach(b=>{ const r=b.w.el.getBoundingClientRect(); b.el.style.left=(r.left-rr.left+row.scrollLeft+r.width/2)+'px'; b.el.style.bottom=(padB-r.top+(b.w.sup?15:3))+'px'; });
     if(bubbles.length) raf=requestAnimationFrame(posBubbles);
   };
   const say=(w,text)=>{
     if(!alive(w)||!text) return 0;
     if(w.bubble){ clearTimeout(w.bubble.t); w.bubble.el.remove(); const i=bubbles.indexOf(w.bubble); if(i>=0) bubbles.splice(i,1); }
-    const el=document.createElement('div'); el.className='mt-bubble'; el.textContent=text; row.appendChild(el);
+    const el=document.createElement('div'); el.className='mt-bubble'+(w.sup?' sup':''); el.textContent=text; row.appendChild(el);
     const b={w,el,t:0}; bubbles.push(b); w.bubble=b; posBubbles();
     const dur=durOf(text);
     b.t=setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>{ el.remove(); const i=bubbles.indexOf(b); if(i>=0) bubbles.splice(i,1); if(w.bubble===b) w.bubble=null; },260); },dur);
@@ -13568,6 +13688,51 @@ function mtStartScene(root){
   };
   /* workers */
   const workers=[];
+  const sups=mtSupList();
+  const supCtx=sd=>{ const n=motivationDeadlineDays(sd.date), an=Math.abs(n), sj=sd.subject||sd.title||'the project';
+    const t=sd.kind==='update'?`the ${sj} update`:(sd.kind==='project'?`the ${sj} project`:sj);
+    return {n:an,days:an+' day'+(an===1?'':'s'),t,s:sj,state:n<0?'over':(n===0?'today':(n===1?'tomorrow':(n<=7?'near':'far')))}; };
+  const subst=(text,sd,pn)=>{ const c=supCtx(sd);
+    const r=String(text).replace(/\{sup\}/g,pn||sd.name).replace(/\{days\}/g,c.days).replace(/\{n\}/g,c.n)
+      .replace(/\{T\}/g,c.t.charAt(0).toUpperCase()+c.t.slice(1)).replace(/\{t\}/g,c.t).replace(/\{s\}/g,c.s);
+    return r.charAt(0).toUpperCase()+r.slice(1); };
+  const supSolo=sd=>{ const st=supCtx(sd).state; const pool=(Math.random()<0.3?MT_SUP_GEN:MT_SUP_STATE[st]); return subst(fresh(pool),sd); };
+  const pickDlg=list=>{ const c=list.filter(p=>!recent.includes(p[0])); const p=(c.length?c:list)[Math.floor(Math.random()*(c.length||list.length))]; recent.push(p[0]); if(recent.length>16) recent.shift(); return p; };
+  const speakDlg=(order,dlg)=>{
+    let delay=0;
+    dlg.forEach((t0,i)=>{
+      const t=Array.isArray(t0)?t0[Math.floor(Math.random()*t0.length)]:t0;
+      const sp=order[i%2], pa=order[(i+1)%2];
+      const txt=sp.sup?subst(t,sp.sup,pa.sup&&pa.sup.name):subst(t,pa.sup);
+      setTimeout(()=>say(sp,txt),delay);
+      delay+=Math.round(durOf(txt)*0.55)+400+Math.random()*500;
+    });
+  };
+  const greetSup=(a,b)=>{
+    if(a.sup&&b.sup) return speakDlg([a,b],pickDlg(MT_SUPSUP));
+    const sv=a.sup?a:b, wk=a.sup?b:a;
+    if(Math.random()<0.5) speakDlg([sv,wk],pickDlg(MT_SUP2W)); else speakDlg([wk,sv],pickDlg(MT_W2SUP));
+  };
+  const supTrip=w=>{
+    if(!alive(w)) return;
+    const g=geom(), rowW=row.scrollWidth, layer=Math.random()<0.5?'front':'back', toTree=Math.random()<0.7;
+    let T=null, tx;
+    if(toTree){ T=g[Math.floor(Math.random()*g.length)]; const side=Math.random()<0.5?-1:1; tx=T.cx+side*(layer==='back'?(9*T.s+4):(16*T.s+22)); }
+    else tx=50+Math.random()*(rowW-100);
+    tx=Math.max(HALF,Math.min(rowW-HALF,tx));
+    place(w,layer);
+    const dist=Math.abs(tx-w.x), sp=w.speed*(0.95+Math.random()*0.1), dur=Math.max(0.4,dist/sp);
+    w.el.className='mt-worker sup '+layer+(tx<w.x?' face-left':'')+' walking';
+    w.el.style.setProperty('--step',(0.6*29/sp).toFixed(2)+'s');
+    setX(w,tx,dur); w.x=tx;
+    setTimeout(()=>{
+      if(!alive(w)) return;
+      w.el.classList.remove('walking');
+      if(T) face(w,T.cx>=tx?1:-1);
+      if(Math.random()<0.4) setTimeout(()=>{ if(alive(w)&&!w.bubble) say(w,supSolo(w.sup)); },700+Math.random()*1500);
+      setTimeout(()=>supTrip(w),(T?4500+Math.random()*4500:1500+Math.random()*2500));
+    },dur*1000+40);
+  };
   for(let i=0;i<n;i++){
     const el=document.createElement('div'); el.className='mt-worker';
     el.innerHTML=mtWorkerSVG(mtLook(i),K); row.appendChild(el);
@@ -13575,6 +13740,13 @@ function mtStartScene(root){
     el.style.setProperty('--step',(0.6*29/w.speed).toFixed(2)+'s');
     place(w,Math.random()<0.5?'front':'back'); setX(w,w.x,0); workers.push(w);
   }
+  sups.forEach(sd=>{
+    const el=document.createElement('div'); el.className='mt-worker sup';
+    el.innerHTML=mtSupSVG(sd.look,K)+`<span class="mt-nametag"></span>`; el.querySelector('.mt-nametag').textContent=sd.name; row.appendChild(el);
+    const w={el,sup:sd,x:60+Math.random()*Math.max(200,row.scrollWidth-120),layer:'front',speed:29*0.78*(0.92+Math.random()*0.16),bubble:null,up:false};
+    el.style.setProperty('--step',(0.6*29/w.speed).toFixed(2)+'s');
+    place(w,Math.random()<0.5?'front':'back'); setX(w,w.x,0); workers.push(w);
+  });
   const acts=['water','rake','dig','prune','ladder'];
   const trip=w=>{
     if(!alive(w)) return;
@@ -13595,7 +13767,7 @@ function mtStartScene(root){
     w.el.className='mt-worker '+layer+(tx<w.x?' face-left':'')+' walking';
     w.el.style.setProperty('--step',(0.6*29/sp).toFixed(2)+'s');
     setX(w,tx,dur); w.x=tx;
-    if(!toTree && Math.random()<0.16) setTimeout(()=>{ if(alive(w)&&!w.bubble) say(w,fresh(MT_MUTTER)); },600+Math.random()*1500);
+    if(!toTree && Math.random()<0.16) setTimeout(()=>{ if(alive(w)&&!w.bubble) say(w,(sups.length&&Math.random()<0.28)?subst(fresh(MT_W_SUPMUT),sups[Math.floor(Math.random()*sups.length)]):fresh(MT_MUTTER)); },600+Math.random()*1500);
     setTimeout(()=>{
       if(!alive(w)) return;
       w.el.classList.remove('walking');
@@ -13641,7 +13813,7 @@ function mtStartScene(root){
       },t*1000+40);
     },650);
   };
-  workers.forEach((w,i)=>setTimeout(()=>trip(w),400+i*900+Math.random()*600));
+  workers.forEach((w,i)=>setTimeout(()=>(w.sup?supTrip(w):trip(w)),400+i*900+Math.random()*600));
   /* greetings when paths cross */
   const lastGreet={};
   const timer=setInterval(()=>{
@@ -13650,10 +13822,10 @@ function mtStartScene(root){
     const c=workers.map(w=>{ const r=w.el.getBoundingClientRect(); return r.left+r.width/2; });
     const now=performance.now();
     for(let i=0;i<workers.length;i++) for(let j=i+1;j<workers.length;j++){
-      const key=i+'-'+j;
-      if(Math.abs(c[i]-c[j])<110 && !workers[i].bubble && !workers[j].bubble && !workers[i].up && !workers[j].up && now>(lastGreet[key]||0) && Math.random()<0.48){
-        lastGreet[key]=now+27500+Math.random()*27500;
-        greet(workers[i],workers[j]); return;
+      const key=i+'-'+j, hasSup=!!(workers[i].sup||workers[j].sup);
+      if(Math.abs(c[i]-c[j])<110 && !workers[i].bubble && !workers[j].bubble && !workers[i].up && !workers[j].up && now>(lastGreet[key]||0) && Math.random()<(hasSup?0.4:0.48)){
+        lastGreet[key]=now+(hasSup?(40000+Math.random()*40000):(27500+Math.random()*27500));
+        if(hasSup) greetSup(workers[i],workers[j]); else greet(workers[i],workers[j]); return;
       }
     }
   },600);
@@ -14797,47 +14969,78 @@ function motivationDeadlineMetrics(){
     const n=motivationDeadlineDays(d.date);
     const value=n<0?`${Math.abs(n)}d over`:(n===0?'Today':`${n} day${n===1?'':'s'}`);
     return `<div class="motivation-metric motivation-deadline-metric" data-deadline-id="${escapeAttr(d.id)}">
+      <button type="button" class="motivation-deadline-edit" data-deadline-edit="${escapeAttr(d.id)}" aria-label="Edit deadline" title="Edit deadline">✎</button>
       <button type="button" class="motivation-deadline-remove" data-deadline-remove="${escapeAttr(d.id)}" aria-label="Remove deadline" title="Remove deadline">×</button>
-      <span class="motivation-metric-label">${escapeHtml(d.title)}</span>
+      <span class="motivation-metric-label">${escapeHtml(d.title)}${d.supervisor&&d.supervisor.name?`<span class="motivation-deadline-sup-badge" title="Supervisor: ${escapeAttr(d.supervisor.name)}">👔</span>`:''}</span>
       <strong class="motivation-metric-value"${n<0?' style="color:#E2725B"':''}>${value}</strong>
       ${d.description?`<span class="motivation-metric-sub">${escapeHtml(d.description)}</span>`:''}
     </div>`;
   });
 }
-function openMotivationDeadlineEditor(){
+function openMotivationDeadlineEditor(editId){
+  const g=motivationGameState();
+  const ex=editId?(g.deadlines||[]).find(d=>d.id===editId):null;
+  const exSup=ex&&ex.supervisor&&ex.supervisor.name?ex.supervisor:null;
+  let look=(exSup&&exSup.look)||mtSupRandomLook();
+  let kind=(exSup&&exSup.kind)||'update';
+  const KINDS=[['update','Update','Name of the update','e.g. Version 2.0'],['product','New product','Name of the new product','e.g. Mystic Forest'],['project','General project','Name of the project','e.g. Marketing push']];
   const modal=showSalesGlobalModal(`
     <div class="sales-global-modal-head">
       <div>
-        <strong>Add a deadline</strong>
+        <strong>${ex?'Edit deadline':'Add a deadline'}</strong>
         <span>It appears as an extra stat in the Developer momentum box with a day countdown.</span>
       </div>
       <button type="button" class="sales-global-modal-close" aria-label="Close">×</button>
     </div>
-    <label class="sales-global-modal-field"><span>Name</span><input type="text" id="mdlTitle" maxlength="40" placeholder="e.g. Next release"></label>
-    <label class="sales-global-modal-field"><span>Date</span><input type="date" id="mdlDate" value="${motivationToday()}"></label>
-    <label class="sales-global-modal-field"><span>Description</span><input type="text" id="mdlDesc" maxlength="80" placeholder="Short note shown under the countdown"></label>
+    <label class="sales-global-modal-field"><span>Name</span><input type="text" id="mdlTitle" maxlength="40" placeholder="e.g. Next release" value="${escapeAttr(ex?ex.title:'')}"></label>
+    <label class="sales-global-modal-field"><span>Date</span><input type="date" id="mdlDate" value="${escapeAttr(ex?ex.date:motivationToday())}"></label>
+    <label class="sales-global-modal-field"><span>Description</span><input type="text" id="mdlDesc" maxlength="80" placeholder="Short note shown under the countdown" value="${escapeAttr(ex?(ex.description||''):'')}"></label>
+    <label class="mdl-check"><input type="checkbox" id="mdlSupOn"${exSup?' checked':''}> Add a supervisor who walks through the money-tree scene</label>
+    <div class="mdl-sup${exSup?' on':''}" id="mdlSupBox">
+      <label class="sales-global-modal-field"><span>Supervisor name</span><input type="text" id="mdlSupName" maxlength="20" placeholder="e.g. Mrs. Hartmann" value="${escapeAttr(exSup?exSup.name:'')}"></label>
+      <div class="mdl-chips" id="mdlKinds">${KINDS.map(k=>`<button type="button" class="mdl-chip${k[0]===kind?' on':''}" data-kind="${k[0]}">${k[1]}</button>`).join('')}</div>
+      <label class="sales-global-modal-field"><span id="mdlSubjLabel"></span><input type="text" id="mdlSubj" maxlength="40" value="${escapeAttr(exSup?(exSup.subject||''):'')}"></label>
+      <div class="mdl-look"><div class="mdl-prev sup-static" id="mdlPrev"></div><button type="button" class="btn secondary" id="mdlShuffle">🎲 Shuffle look</button></div>
+    </div>
     <div class="motivation-work-editor-actions">
       <button type="button" class="btn secondary" id="mdlCancel">Cancel</button>
-      <button type="button" class="btn primary" id="mdlSave">Add deadline</button>
+      <button type="button" class="btn primary" id="mdlSave">${ex?'Save':'Add deadline'}</button>
     </div>
   `);
   if(!modal) return;
   const close=()=>closeSalesGlobalModal();
-  modal.querySelector('.sales-global-modal-close').addEventListener('click',close);
-  modal.querySelector('#mdlCancel').addEventListener('click',close);
-  modal.querySelector('#mdlSave').addEventListener('click',async()=>{
-    const title=modal.querySelector('#mdlTitle').value.trim();
-    const date=modal.querySelector('#mdlDate').value;
-    if(!title){ modal.querySelector('#mdlTitle').focus(); return; }
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ modal.querySelector('#mdlDate').focus(); return; }
-    motivationGameState().deadlines.push({id:uid('dl'),title,date,description:modal.querySelector('#mdlDesc').value.trim()});
+  const q=sel=>modal.querySelector(sel);
+  const drawPrev=()=>{ q('#mdlPrev').innerHTML=mtSupSVG(look,0.95); };
+  const syncKind=()=>{ const k=KINDS.find(x=>x[0]===kind); q('#mdlSubjLabel').textContent=k[2]; q('#mdlSubj').placeholder=k[3];
+    modal.querySelectorAll('.mdl-chip').forEach(c=>c.classList.toggle('on',c.dataset.kind===kind)); };
+  syncKind(); drawPrev();
+  modal.querySelectorAll('.mdl-chip').forEach(c=>c.addEventListener('click',()=>{ kind=c.dataset.kind; syncKind(); }));
+  q('#mdlShuffle').addEventListener('click',()=>{ look=mtSupRandomLook(); drawPrev(); });
+  q('#mdlSupOn').addEventListener('change',e=>q('#mdlSupBox').classList.toggle('on',e.target.checked));
+  q('.sales-global-modal-close').addEventListener('click',close);
+  q('#mdlCancel').addEventListener('click',close);
+  q('#mdlSave').addEventListener('click',async()=>{
+    const supOn=q('#mdlSupOn').checked;
+    let title=q('#mdlTitle').value.trim();
+    const subj=q('#mdlSubj').value.trim(), sname=q('#mdlSupName').value.trim();
+    const date=q('#mdlDate').value;
+    if(!title && supOn && subj) title=subj;
+    if(!title){ q('#mdlTitle').focus(); return; }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ q('#mdlDate').focus(); return; }
+    if(supOn && !sname){ q('#mdlSupName').focus(); return; }
+    if(supOn && !subj){ q('#mdlSubj').focus(); return; }
+    const supervisor=supOn?{name:sname,kind,subject:subj,look:JSON.parse(JSON.stringify(look))}:null;
+    const desc=q('#mdlDesc').value.trim();
+    if(ex){ ex.title=title; ex.date=date; ex.description=desc; ex.supervisor=supervisor; }
+    else g.deadlines.push({id:uid('dl'),title,date,description:desc,supervisor});
     await persist(); close(); renderTabContent();
   });
-  requestAnimationFrame(()=>modal.querySelector('#mdlTitle').focus());
+  requestAnimationFrame(()=>q('#mdlTitle').focus());
 }
 function wireMotivationDeadlineEvents(){
   const add=document.getElementById('motivationDeadlineAddBtn');
   if(add) add.addEventListener('click',openMotivationDeadlineEditor);
+  document.querySelectorAll('[data-deadline-edit]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); openMotivationDeadlineEditor(b.dataset.deadlineEdit); }));
   document.querySelectorAll('[data-deadline-remove]').forEach(b=>b.addEventListener('click',async e=>{
     e.stopPropagation();
     const g=motivationGameState();
