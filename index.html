@@ -13475,7 +13475,8 @@ function mtSyncGraves(){
 }
 function mtSupList(){
   const dead=new Set(mtSyncGraves().map(x=>x.deadlineId));
-  return (motivationGameState().deadlines||[]).filter(d=>d.supervisor&&d.supervisor.name&&!dead.has(d.id)).map(d=>({id:d.id,name:d.supervisor.name,look:d.supervisor.look||mtSupRandomLook(),
+  const order=(motivationGameState().deadlines||[]).filter(d=>d.supervisor&&d.supervisor.name).map(d=>d.id);
+  return (motivationGameState().deadlines||[]).filter(d=>d.supervisor&&d.supervisor.name&&!dead.has(d.id)).map(d=>({prof:order.indexOf(d.id)%3,id:d.id,name:d.supervisor.name,look:d.supervisor.look||mtSupRandomLook(),
     kind:d.supervisor.kind||'project',subject:d.supervisor.subject||d.title,title:d.title,date:d.date,done:!!d.done}));
 }
 function mtGraveSVG(){
@@ -13595,6 +13596,286 @@ const MT_W2SUP_S={
 };
 const MT_W_SUPMUT_S={d1:["{sup} is sweating. A lot.","{sup} has been pacing for hours.","Don't make eye contact with {sup} today."],d3:["{sup} looks nervous.","{sup} hasn't blinked in an hour."],today:["{sup} is a nervous wreck.","Someone get {sup} some tea."],over:["Don't talk to {sup} today.","{sup} is NOT happy.","I hid behind a tree. {sup} is angry."],done:["{sup} is smiling. It's weird.","{sup} brought cake!","Best day with {sup} ever."]};
 const MT_W_GRAVE=["Rest in peace, {name}.","Poor {name}. Missed the deadline.","Moment of silence for {name}.","Let's not miss deadlines, folks.","{name} would have wanted us to finish.","I still hear {name} sighing sometimes.","Flowers for {name}. Metaphorically."];
+/* ----- supervisor personality profiles (assigned by order, not selectable) ----- */
+const MT_D=(o,...r)=>[o,r];
+const MT_SUP_PROF=[
+/* ===== 0: the warm coach ===== */
+{
+solo:{
+ far:["{T} is going to be amazing. I can feel it.","We have {days} for {t}. Plenty of time to shine!","Take your time, but not too much. Hehe.","I'm so proud of how {t} is shaping up.","A little progress every day. That's the secret.","Don't forget to smile, team!","{days} until {t}. We've got this.","Every leaf counts. Every single one.","I brought snacks for the team. Later.","{T} will be our best work yet."],
+ near:["{days} left for {t}. Let's keep the momentum!","We're almost in the home stretch. Keep going!","Stay hydrated, stay positive. {days} to go.","{T} is coming together beautifully.","I believe in each and every one of you.","A week for {t}? We'll make it a great week.","Teamwork makes the leaves grow.","Let's check in on {t} later, okay?","You're all doing wonderfully.","Small steps toward {t}. Big dreams."],
+ d5:["{days} left. We're okay! Totally okay!","Maybe a tiny bit faster on {t}? Pretty please?","I believe in you. Please believe in {t}, too.","{days} for {t}. Let's focus, champions!","Let's give {t} a little extra love today.","No pressure! Just a gentle, loving deadline.","Hmm, {days}. Let's tighten things up together.","Who's up for a quick sprint on {t}?","It'll be fine. It'll be fine, right?","A little push now saves a big push later!"],
+ d3:["{days}! Oh dear. Oh dear, oh dear.","Please, let's finish {t}! I'll bake cookies!","I believe in you! Very, very loudly!","My tea is cold and my heart is racing. {days}!","We can still do it! Right? Right?!","Everybody breathe in... and work faster!","I'll hug the whole team after {t}. Promise!","{T} just needs a little miracle. Or three.","I'm trying to stay calm. I'm failing, but trying.","Faster, faster! With love, of course!"],
+ d1:["TOMORROW?! Oh my goodness, TOMORROW!","I love you all, now please FINISH {t}!!","Please, my friends, one last big effort!","I can't feel my hands! {T} is tomorrow!","We're a family! Families finish things!","I'll give everyone a raise! Maybe! If {t} is done!","Deep breaths! Deep breaths! WORK!","One day! You are all heroes! Hurry!","I'm crying. Not because of you. Okay, a bit.","TOMORROW! Let's pull together, team!!"],
+ today:["TODAY! Team, you're incredible! Hurry!!","{T} is due TODAY! I believe! I BELIEVE!","My heart is pounding! Go go go!","Today's the day! Don't stop now, champions!","Please, please, please finish {t} today!","Hold hands and finish it!","We're so close! I can taste the victory!","No time for snacks! Okay, one snack.","All our work comes down to today!","I can do nothing but cheer! GO!"],
+ over:["Oh... {t} is {days} late. That's okay. It's okay.","I'm not angry, I'm just... really sad.","We tried so hard. And yet...","Where did we go wrong with {t}?","I need a hug. And a tissue.","It's fine. We'll learn from this. *sniff*","{T} is late, but I still love you all.","I made cookies for the sad day. They're gone.","I don't know what to say. {days} late...","Let's regroup. Maybe cry first."],
+ done:["WE DID IT! {T} is finished! I'm crying!","I'm so proud of every one of you!!","Group hug! Everybody! Come here!","{T} is done! Cookies for everyone!","I knew you could do it. I always knew.","The best team in the whole forest!","I'm framing this moment. {T} is done!","Take a break, you've earned it, champions!","I'm so happy I could hug a tree. *hugs tree*","{T}: finished. My heart: full."],
+ gen:["You're doing great, team!","Keep it up, champions!","Remember to smile!","I believe in you!","You're all so talented.","Anyone need a cookie?","Hydrate, hydrate, hydrate!","Positive vibes only!","This tree looks happy. Good job!","Teamwork makes the dream work.","Let me know if you need anything, okay?","Every day is a good day to grow.","Don't forget to stretch!","I'm so lucky to have this team.","Mistakes are just learning in disguise.","Proud of you all. Just saying."]
+},
+s2w:{
+ base:[MT_D("How are you feeling today?","Great, thanks, {sup}!","A bit tired, honestly.","Better now that you asked.","Hungry. Is that a feeling?","Like a tree: rooted."),
+  MT_D("Anyone need a hug?","Yes please!","Maybe later.","I'm covered in mud.","Always!","Only if there's a cookie after."),
+  MT_D("I baked cookies for later!","Best boss!","Chocolate?","You're an angel, {sup}.","I'll finish {t} for a cookie.","Save me two!"),
+  MT_D("You're all doing so well on {t}!","Thank you!","We try our best.","It's the leaves doing the work.","Aw, thanks, {sup}.","That means a lot."),
+  MT_D("Remember to take little breaks, friends.","Yes, {sup}!","I'm on one right now.","Does leaning count?","Thanks for caring!","Best advice ever."),
+  MT_D("What would make your day better?","A bigger shovel.","A nap.","Cookies!","More sun.","A raise. Kidding!"),
+  MT_D("Tell me if anything is too much.","Everything is fine!","The ladder is a bit too much.","You're the best, {sup}.","Will do.","Honestly, I'm fine."),
+  MT_D("{T} will be wonderful, I just know it.","Let's make it so!","With you leading, sure.","Fingers crossed.","We believe it too.","Big plans, {sup}!"),
+  MT_D("I made a playlist for the trees!","Is it lullabies?","Do they like jazz?","I'd love to hear it.","Trees have taste?","Play it loud!"),
+  MT_D("Look at the sky. Isn't it lovely?","Gorgeous.","Looks like rain.","I only see leaves.","Yes. Worth a pause.","Very. Photosynthesis weather."),
+  MT_D("Don't forget to be kind to yourselves.","I try.","Yes, {sup}.","I'll start tomorrow.","Thanks, I needed that.","Even to my back?"),
+  MT_D("Sending you all good energy!","Received!","I'll use it for the ladder.","Feels warm.","Good energy, bad knees.","Back at you!")],
+ d5:[MT_D("{days} left. We can do this, can't we?","Of course!","I think so.","With your cookies, absolutely.","Don't worry, {sup}."),
+  MT_D("Maybe we could speed up {t} a teeny bit?","A teeny bit, sure.","We'll try, {sup}.","Rake faster. Got it.","You said please. We'll do it."),
+  MT_D("I believe in you. Please believe in {t}.","We do!","I believe in cookies.","Always, {sup}.","Believing very hard."),
+  MT_D("A little extra effort, friends?","Yes!","Extra effort loading...","Just for you, {sup}.","Only because it's you.")],
+ d3:[MT_D("{days}! Oh dear! How's {t} looking?","Good! Mostly!","Okay-ish.","We're close, promise.","Don't look at the tree, {sup}."),
+  MT_D("Please tell me we'll make it. Please.","We'll make it.","Probably.","Breathe, {sup}!","Have a cookie."),
+  MT_D("I'll bake you anything if we finish {t}!","Pizza?","Deal!","Cake. Big cake.","We'll hold you to that!"),
+  MT_D("I can't sleep! {days}!","You look tired.","Try counting trees.","Have some tea.","We're sorry, {sup}.")],
+ d1:[MT_D("TOMORROW! I love you all! WORK!","We love you too!","We ARE working!","Please sit down, {sup}.","Okay, okay!"),
+  MT_D("I'm shaking! Please hurry, my darlings!","Calm down, {sup}!","Hurrying!","Have some water.","We're on it!"),
+  MT_D("One day! You are all heroes!","Just let us work!","Heroes in mud.","We'll make it, {sup}!","Don't cry yet."),
+  MT_D("I can't breathe! {T} is tomorrow!","Breathe, {sup}!","Sit. Sit down.","Paper bag?","We got this!")],
+ today:[MT_D("TODAY! TODAY! I believe in you!","We believe too!","Don't faint, {sup}!","We know!","Cheering helps."),
+  MT_D("Please, please, please be ready!","Almost!","Working on it!","Hold on!","Just an hour more!"),
+  MT_D("My heart is going to burst!","Please don't!","Breathe, {sup}.","Almost there!","Mine too!"),
+  MT_D("Everything we did led to today!","Then let's finish!","Dramatic, but true.","For {t}!","You're so emotional, {sup}.")],
+ over:[MT_D("It's okay. We'll... it's okay.","We're so sorry.","We'll do better.","Want a hug?","Have a cookie."),
+  MT_D("I'm not mad. I'm just so sad.","Please don't cry.","We tried.","It's all my fault.","Next time, {sup}."),
+  MT_D("{T} is {days} late. *sniff*","We're so sorry...","Tissues anyone?","We'll fix it.","Hug?"),
+  MT_D("Where did we go wrong?","The weather.","The ladder.","The trees were slow.","Nowhere. We did our best.")],
+ done:[MT_D("WE DID IT! I'm so proud of you!","You too, {sup}!","Hooray!","Thank you!","Party!"),
+  MT_D("Group hug! Right now!","Yes!","Mud and all?","Get in here!","Finally!"),
+  MT_D("Cookies for everyone! I mean it!","Best boss ever!","Yes!!","Chocolate chip?","We love you, {sup}!"),
+  MT_D("I knew you could do it!","We knew too!","You believed first.","Thanks for believing!","Aw!")]
+},
+w2s:{
+ base:[MT_D("Morning, {sup}! You look radiant!","Oh, thank you! You too!","Morning, sunshine!","Good morning, my friend!","I'm so happy to see you!"),
+  MT_D("Hi {sup}! Any cookies today?","Always! After lunch.","In my bag!","Maybe. Maybe!","For you, yes."),
+  MT_D("You're a great boss, {sup}.","Aww, thank you!","You'll make me cry!","You're a great team!","That means the world."),
+  MT_D("{sup}, how's {t}?","Wonderful, thanks to you!","We'll get there together!","Better with all of you!","Optimistic!"),
+  MT_D("Need any help, {sup}?","You're so kind!","Just keep being you!","A hug, maybe.","Nope, but thanks!"),
+  MT_D("Nice weather, {sup}!","Perfect for growing!","Everything's perfect today.","Let's enjoy it!","I love this weather!"),
+  MT_D("{sup}, you inspire us!","Stop it, I'll blush!","So do you!","That's lovely.","Thank you, truly."),
+  MT_D("Want to see a worm, {sup}?","Oh yes!","Is it a nice worm?","Show me, show me!","Aww, tiny!"),
+  MT_D("Break time soon, {sup}?","Yes! Take it!","Whenever you need.","Soon, soon!","Take two!"),
+  MT_D("Is that a new clipboard, {sup}?","Yes! Do you like it?","Pretty, isn't it?","A gift from myself.","It has stickers inside."),
+  MT_D("{sup}, the trees love you.","And I love the trees.","How sweet.","I love them back.","Everyone loves everyone here!"),
+  MT_D("Hi {sup}! Having a good day?","The best, thanks!","Now I am!","Every day is good!","And you?")],
+ d5:[MT_D("We'll make it, {sup}. Promise!","I believe you!","Thank you, friend!","That means a lot!"),
+  MT_D("Don't worry, {sup}, {days} is a lot.","It is, isn't it?","I'm trying not to!","Thank you for saying so."),
+  MT_D("{sup}, you look a bit worried.","Me? No! Maybe!","Just a tiny bit.","I'm fine! Totally fine!")],
+ d3:[MT_D("Take a deep breath, {sup}.","I'm breathing! Fast!","In... out...","Okay, okay.","Thank you."),
+  MT_D("We're working our hardest, {sup}!","I know, I know!","Thank you, sweet people!","Harder? Maybe? Sorry!"),
+  MT_D("Want some tea, {sup}?","Yes please!","With honey!","Is it calming?","Make it a double.")],
+ d1:[MT_D("Please sit down, {sup}!","I can't sit!","I'll stand. Shaking.","Okay... no.","Sit? In THIS situation?"),
+  MT_D("It's going to be okay, {sup}!","Is it? IS IT?","Say it again!","I hope so!","Thank you, dear!"),
+  MT_D("You're pacing, {sup}.","I'm exercising!","Yes. Yes I am.","Helps me think!","Don't look!")],
+ today:[MT_D("We're nearly there, {sup}!","Don't say nearly!","Almost is good!","I'm so nervous!","Go go go!"),
+  MT_D("Have some water, {sup}.","Thank you...","No time!","Okay, one sip.","You're an angel."),
+  MT_D("Hang in there, {sup}!","I'm hanging!","By a thread!","Thank you!","Together!")],
+ over:[MT_D("It's not your fault, {sup}.","It feels like it is.","Thank you, dear.","Aww.","*sniff*"),
+  MT_D("Chin up, {sup}. Next time!","Next time. Yes.","You're sweet.","Let's try again.","Thank you for that."),
+  MT_D("Want a hug, {sup}?","Please.","Yes...","*hugs*","I'm covered in mud, but yes.")],
+ done:[MT_D("Congratulations, {sup}!!","We did it!","Thank you!!","Wooo!","Best day ever!"),
+  MT_D("You deserve a medal, {sup}!","So do you all!","Medals for everybody!","Aww!","A cookie medal!"),
+  MT_D("Time to celebrate, {sup}!","Yes!!","Let's dance!","Cookies!","Lead the way!")]
+},
+ss:[MT_D("How's your team doing?","Wonderful, as always.","They're my family.","A bit tired, a bit happy.","Better than mine, I'd guess."),
+  MT_D("Have you hugged your team today?","Of course!","Not yet. Soon.","They hug back, mostly.","Hugs? I thought we did spreadsheets."),
+  MT_D("I made too many cookies. Want one?","Always.","Do they have raisins?","Thank you!","I'm on a diet. Ha. Give me two."),
+  MT_D("Your team seems very motivated!","I try my best.","It's the cookies.","Yours too!","They're tired, but sweet."),
+  MT_D("Isn't it wonderful out here?","Lovely.","Very.","Cold, but lovely.","I love the trees."),
+  MT_D("Do you think they know how much we care?","Surely.","I hope so.","We told them. Loudly.","They know about the cookies."),
+  MT_D("Deadlines are just dreams with dates.","Poetic.","I prefer them without dates.","Mine is a nightmare with a date.","Wise words."),
+  MT_D("We should do a team picnic!","Yes!","With the trees?","Bring cake.","After the deadline.")]
+},
+/* ===== 1: the strict taskmaster ===== */
+{
+solo:{
+ far:["{T}: {days} remaining. Stay on schedule.","Milestones, people. Milestones.","{days} for {t}. Not a minute to waste.","I'll be reviewing progress at noon.","Efficiency is a habit.","Track your tasks. All of them.","{T} is on the roadmap. Keep it there.","Idle hands do not harvest leaves.","I want a status report by tomorrow.","No slack. Only schedule."],
+ near:["{days} until {t}. The clock doesn't wait.","I expect measurable progress today.","{T} needs priority one. Priority one!","We are not behind. Let's keep it that way.","Review: {t}. Status: acceptable. Barely.","The deadline is {days} out. Act accordingly.","Less talking, more harvesting.","Deadlines don't negotiate.","I've updated the plan for {t}. Follow it.","Stay on task."],
+ d5:["{days}. We are cutting it close.","Everything else is secondary to {t}.","I want {t} done sooner. Sooner than that.","Time to tighten the schedule.","{days}. No more detours.","Reminder: {t} is the priority. Again.","We will not slip. Is that clear?","Lunch breaks are now optional.","Who is blocking {t}? Speak up.","Start the final push on {t}. Now."],
+ d3:["{days}! This is unacceptable pacing!","Cancel everything not related to {t}!","Overtime. Voluntary. Mandatory voluntary.","{T}. {days}. Do the math!","I'm sweating through my suit!","Why are we still talking?! Work!","I want results, not excuses!","No more breaks. None. Zero.","Do you want to explain this to the client?! I don't!","Double speed! Triple! Whatever is faster!"],
+ d1:["ONE DAY! WHAT ARE YOU DOING?! WORK!","TOMORROW! {T}! DOES ANYONE UNDERSTAND?!","I'll personally rake if I have to!","Everything! On {t}! NOW!","This is a disaster in progress!","Do NOT leave this tree until it's done!","Sleep is for people without deadlines!","FASTER! FASTER! F-A-S-T-E-R!","My career is on the line!","One day! ONE DAY!"],
+ today:["TODAY. {T}. EVERY. SECOND. COUNTS.","No one leaves until {t} is done!","I'm not asking. I'm commanding. FINISH IT!","Final hour! Final hour!","Report back when it's done. NOT BEFORE!","Faster! My blood pressure is rising!","I swear, if {t} fails...","Hurry! Hurry up!","Do you know what time it is?! TODAY TIME!","This is the only thing that matters!"],
+ over:["{T} is {days} late. Unacceptable.","I am deeply disappointed. And angry.","Missed. We missed. How?!","There will be consequences. Many.","I want a full report on why {t} failed.","Don't talk to me.","Who is responsible?! Don't answer.","{days} late! In my career! Never!","I'll remember this. Everyone will.","*fuming*"],
+ done:["{T}. Complete. Acceptable work.","Delivered on time. As planned.","Good. Now, what's next?","The schedule held. I'm... pleased.","Satisfactory. More than satisfactory.","{T} shipped. Efficiency wins.","Well done. A short break is authorized.","Mission complete. Let's debrief.","I may allow a smile. Briefly.","We delivered. Make a note of that."],
+ gen:["Time is money.","Keep working.","Focus.","Less chatting, more harvesting.","I'm watching. Productively.","Output, people. Output.","Update me on your progress.","Everything must be tracked.","Is that tree finished yet?","Discipline over comfort.","You call that a rake stroke?","Efficiency, please.","Check the plan.","Stay sharp.","A tidy tree is a productive tree.","Good. Carry on."]
+},
+s2w:{
+ base:[MT_D("Status report. Now.","Everything's on schedule, {sup}.","Trees are growing, boss.","We're... working?","Define 'status'."),
+  MT_D("Why are you standing around?","I'm inspecting the tree.","Break. Five minutes.","I'm waiting for the ladder.","Standing is part of the process."),
+  MT_D("Is {t} on schedule?","Mostly.","On schedule-ish.","Yes, {sup}.","Define schedule."),
+  MT_D("I want productivity.","You'll get productivity.","Yes, {sup}.","On it.","It's 8 percent more than yesterday."),
+  MT_D("Tidy tools. Tidy mind.","Yes, boss.","They're tidy! Look!","I'll tidy.","Rakes can't be tidy."),
+  MT_D("Who's in charge of the watering?","Me.","That's me.","We take turns.","The can is in charge."),
+  MT_D("Report any blockers immediately.","None so far.","A very stubborn root.","Just the weather.","Does a rock count?"),
+  MT_D("I expect results by end of day.","They'll be there.","End of day? Which one?","Sure, {sup}.","We'll try."),
+  MT_D("Your efficiency could improve.","Noted.","Thanks, I think.","How, exactly?","I'll rake faster."),
+  MT_D("Keep your focus on {t}.","Yes, {sup}.","Focused!","Always.","I'm very focused. On lunch."),
+  MT_D("No loitering. This is a workplace.","Yes, {sup}.","We're on it.","I'm walking. Look, walking.","Loitering is my hobby."),
+  MT_D("Are we aligned on priorities?","Aligned.","Completely.","What are the priorities?","I'm aligned with the tree.")],
+ d5:[MT_D("We need to accelerate {t}. Now.","Understood.","Accelerating.","How fast is fast?","On it, {sup}."),
+  MT_D("{days}. Plan your day accordingly.","My day is planned.","Planned: work.","Yes, {sup}.","Okay."),
+  MT_D("I want everyone focused on {t}.","Focused.","Yes.","All eyes on it.","Eyes on the prize."),
+  MT_D("No more side projects.","What side projects?","Understood.","Even the tulips?","Yes, {sup}.")],
+ d3:[MT_D("{days}! Why isn't it finished?!","It's almost finished!","It takes time!","We're working!","It's a tree, {sup}."),
+  MT_D("Cancel your lunch.","What?!","No way.","I'll eat on the ladder.","Okay..."),
+  MT_D("I need {t} by tomorrow. Not later.","We'll try.","Impossible, but okay.","Yes, {sup}!","We'll see."),
+  MT_D("No more breaks!","Aww.","That's illegal.","I'll faint.","Fine, fine.")],
+ d1:[MT_D("TOMORROW! WHY AM I SEEING PEOPLE STANDING?!","We're not standing!","We're thinking!","We're on it!","Sorry, {sup}!"),
+  MT_D("Nobody leaves until it's finished!","Not even to eat?","Aye aye.","This is unfair.","We'll be here."),
+  MT_D("I'll lose my job over this!","Calm down, {sup}!","Breathe!","Let us work!","We won't let that happen."),
+  MT_D("FASTER! F-A-S-T-E-R!","We're trying!","I can't go faster!","Please stop yelling.","Yes, yes!")],
+ today:[MT_D("TODAY! NO ONE STOPS!","Understood!","We're moving!","Yes, {sup}!","Please don't yell."),
+  MT_D("Finish. It. Now.","Yes, yes!","Doing it!","Fast as possible!","Just breathe, {sup}."),
+  MT_D("Every minute counts!","We know!","Counting!","Working!","Please let us."),
+  MT_D("If we fail, it's on you!","On me?!","Thanks...","No pressure.","On us all.")],
+ over:[MT_D("{T} is late. Explain yourselves.","It was the weather.","Sorry, {sup}.","The trees were slow.","We have no excuses."),
+  MT_D("I am very disappointed in you.","We're sorry.","We tried.","It won't happen again.","Okay, okay."),
+  MT_D("There will be consequences.","Like what?","Please no.","We understand.","Fair enough."),
+  MT_D("Who dropped the ball?","Not me.","The ladder did it.","Maybe all of us.","Don't look at me.")],
+ done:[MT_D("Well done. Efficient work.","Thank you, {sup}!","We did it!","Finally!","Thanks, boss."),
+  MT_D("You may take a break. Fifteen minutes.","Fifteen?!","Thank you!","Generous.","I'll take twenty."),
+  MT_D("I'm... satisfied. Good job.","Wow, praise!","Thanks!","I'm touched.","You're smiling!"),
+  MT_D("Good. Now, back to the next task.","Already?!","Let us celebrate first.","Of course, boss.","Oh no.")]
+},
+w2s:{
+ base:[MT_D("Morning, {sup}.","Morning. Report to your trees.","Morning. You're late.","Good morning. Productive day?","Morning. Don't dawdle."),
+  MT_D("{sup}, quick question about {t}?","Make it quick.","Yes?","I'm listening.","Ask. Then work."),
+  MT_D("Is everything on schedule, {sup}?","It better be.","Everything is tracked.","Don't worry, I worry for us.","Yes. And no."),
+  MT_D("{sup}, nice suit!","I know.","Thanks. Back to work.","It's pressed daily.","Is that a compliment or a delay?"),
+  MT_D("Boss, can we have a longer break?","No.","Define longer.","After the deadline.","Maybe. Probably not."),
+  MT_D("{sup}, I finished the tree!","Good. Next tree.","Show me.","Not bad.","And the others?"),
+  MT_D("Hello {sup}, how's the clipboard?","Efficient.","Full of deadlines.","Why do you ask?","It's fine."),
+  MT_D("Boss, we need a new rake.","Submit a form.","Approved. Maybe.","Budget is tight.","Use the old one."),
+  MT_D("Long day, {sup}?","Every day is long.","Not long enough.","Don't change the subject.","Efficiency has no hours."),
+  MT_D("{sup}, are you watching me?","Constantly.","Of course not.","Obviously.","Productively."),
+  MT_D("Boss, the trees are doing fine.","Good. Keep them fine.","Don't relax.","Fine isn't excellent.","Verify that."),
+  MT_D("Do you ever take a break, {sup}?","Breaks are for later.","Never.","Occasionally. Last year.","What's a break?")],
+ d5:[MT_D("{sup}, we're on track for {t}.","Verify that.","Good. Faster.","I'll check.","Don't be complacent."),
+  MT_D("We'll finish in time, {sup}.","You'd better.","Promise?","I'm noting that.","I'm holding you to it."),
+  MT_D("{days} is enough, {sup}.","Is it?","Prove it.","We'll see.","Hmm.")],
+ d3:[MT_D("{sup}, you look stressed.","I'm not stressed!","I'm efficient!","Work!","Do not comment."),
+  MT_D("We're doing our best, {sup}.","Do better!","Your best is not enough!","Is it?","Work harder!"),
+  MT_D("Want us to stay late, {sup}?","Yes!","Obviously!","Please!","I'll bring coffee.")],
+ d1:[MT_D("Please don't yell, {sup}!","I AM NOT YELLING!","I'm not! Okay, I am!","Work!","Silence!"),
+  MT_D("Boss, we're doing it!","Faster!","Do it faster!","Prove it!","I want it NOW!"),
+  MT_D("Take a breath, {sup}.","I don't have time!","Breath later!","Not now!","Okay. One. Back to work.")],
+ today:[MT_D("We're almost done, {sup}!","ALMOST IS NOT DONE!","Finish it!","Don't say almost!","Faster!"),
+  MT_D("It'll be ready, {sup}.","It had better be!","Ready means done!","Prove it!","Hurry!"),
+  MT_D("Is there anything we can do, {sup}?","Work! WORK!","Don't stop!","Finish!","Yes: speed!")],
+ over:[MT_D("Sorry, {sup}...","Not good enough.","Sorry doesn't count.","Unacceptable.","Just... leave me."),
+  MT_D("It won't happen again, {sup}.","It better not.","I'll remember.","We'll see.","Hmph."),
+  MT_D("Can we help, {sup}?","You've done enough.","Not now.","Stay away.","Fix it. Quietly.")],
+ done:[MT_D("Congratulations, {sup}.","Thank you. And you.","Efficient work, all of you.","I'm... pleased.","Acceptable."),
+  MT_D("Great job, boss!","Great job, team.","Don't get used to it.","I'm proud. Silently.","Thank you."),
+  MT_D("Does this mean a break?","Yes. A short one.","Fifteen minutes.","Don't push it.","Take twenty.")]
+},
+ss:[MT_D("Status of your deadline?","On track. You?","Behind, but hidden.","Ahead. Obviously.","Don't ask."),
+  MT_D("Are your people productive?","Barely.","Adequately.","Better than yours.","Define productive."),
+  MT_D("We should align on priorities.","Agreed.","Meeting at three?","Send me an invite.","Make it brief."),
+  MT_D("Let's optimize.","Always.","Resources are the issue.","Optimize what?","I love optimizing."),
+  MT_D("I need a coffee.","I need three.","Fetch some.","We don't have time.","Same."),
+  MT_D("These workers need more discipline.","Don't tell mine.","Mine too.","They talk too much.","They are... nice though."),
+  MT_D("Have you seen the quarterly forecast?","Yes. It looks like a tree.","Terrifying.","I never look.","Optimistic."),
+  MT_D("Productivity metrics are down.","Mine too.","I'll fix it.","Blame the weather.","Probably the birds.")]
+},
+/* ===== 2: the dreamy eccentric ===== */
+{
+solo:{
+ far:["{T} is a seed. We shall water it.","Time is a river. {days} of it for {t}.","Today the trees whisper. I listen.","{T}... a distant island on the horizon.","What is a deadline, really? A sunset with a number.","I had a dream about {t}. It had wings.","{days}. Plenty. Or none. Who knows.","Every leaf is a tiny sunrise.","The clipboard sighs. I agree.","{T} will bloom when it blooms."],
+ near:["{T} approaches like autumn.","{days} left, says the wind.","The calendar is a river, and we are leaves.","Hmm. I should check on {t}. Or nap.","A week? How adorable.","The trees nod. {T} is near.","I read the stars. They said: hurry. Politely.","{T}: a promise made to the future.","Somewhere, a bird knows when {t} is done.","The clock ticks like a woodpecker."],
+ d5:["{days}. The universe is clearing its throat.","Perhaps we should... hurry? Like a gentle breeze.","{T} grows closer. As do my nerves.","{days}. A small voice in me says 'hmm'.","Let us accelerate like falling leaves. Gracefully.","The sand is running. Slowly. Yet running.","Ah, {t}... shall we dance faster?","I'm calm like a lake. A lake with ripples.","Even rivers speed up near the sea.","Something stirs in the roots: urgency."],
+ d3:["{days}?! The stars are laughing at me.","I see {t}... and it looks very, very close.","My chakras are in chaos. {days}!","The trees are judging me. And rightfully.","Quick! Before the moon changes its mind!","I whispered to the bees. They said 'hurry'.","If {t} fails, I'll become a hermit.","The universe is a cruel clockmaker.","{days}... the number haunts me.","Hurry, mortals, hurry! Poetically!"],
+ d1:["ONE DAY! The cosmos screams!","TOMORROW! Even the moon is sweating!","Faster, friends, before the sun sets forever!","I can see my entire life flash... and {t} isn't in it!","DOOM! Sweet, beautiful doom!","The wind howls: {t}, {t}, {t}!","One day! I forgot to breathe!","I will sacrifice my hat if {t} is done!","Even the owls are panicking!","The end is nigh! Or at least {t} is!"],
+ today:["TODAY! The sun is judging us!","The hour of {t} has arrived!","Hear me, trees: finish {t}!","Time bends! It bends away from me!","The final act! Curtain rises!","This is the cliff, and we are jumping!","The universe holds its breath!","Everything for {t}! EVERYTHING!","I feel faint. Dramatically faint.","{T} or oblivion! Probably {t}."],
+ over:["{T} is {days} late. The silence is deafening.","The wind is sad. So am I.","Even the trees look disappointed.","Ah. The deadline passed like a ghost.","What is time, if not a thief?","I'm wearing black today.","I should have listened to the owls.","{T}... a lost soul now.","The sun rose. {t} did not.","Alas, alas, alas."],
+ done:["{T} is done. The universe smiles.","Ah! The river has reached the sea!","Done! Even the birds are clapping!","A tiny miracle: {t} is finished.","The stars aligned. And so did we.","I feel light as a petal. {T} is done.","Let's name a cloud after {t}.","Peace. Beautiful, quiet peace.","{T} completed. The trees whispered 'well done'.","The universe nods approvingly."],
+ gen:["Hmm, interesting tree.","The wind brings news.","I speak fluent tree. Mostly.","Time is a flat circle. Or a clipboard.","Is that a cloud or a sheep?","Every root has a story.","Silence is the loudest leaf.","Does a tree know it's a tree?","I hear a bird. Or maybe a muse.","I was a seed once. Metaphorically.","The soil remembers everything.","What if we're all someone's dream?","Mmm. The air tastes of possibility.","Leaves fall. Revenue rises. Cosmic balance.","I wonder what the squirrels think of us.","Rest is a form of work. I'm working right now."]
+},
+s2w:{
+ base:[MT_D("Do you ever listen to the trees?","Sometimes.","They never say anything useful.","Mine told me to nap.","Is that a trick question?","Yes! They hum."),
+  MT_D("What is the meaning of a leaf?","Money.","Shade.","It's a leaf.","A tiny solar panel.","Hmm. Photosynthesis?"),
+  MT_D("I saw a cloud shaped like {t}.","Was it a good cloud?","Looks like rain, then.","Deep.","I saw a duck.","Nice, {sup}."),
+  MT_D("If a tree falls and nobody harvests it...","Then it's a mess.","Does it still make money?","Don't say that.","I'll bring a saw.","...is it still a tree?"),
+  MT_D("Time is an illusion. Lunchtime doubly so.","Yes!","I need lunch now.","That's a quote, right?","Deep.","I hope lunch isn't an illusion."),
+  MT_D("Have you ever been a bird?","Not recently.","In my dreams.","No, {sup}?","Only on Fridays.","I flew off a ladder once."),
+  MT_D("The soil whispers secrets today.","What does it say?","Probably 'dig'.","It's gossiping about me.","I only hear mud.","Do share."),
+  MT_D("What's your favourite colour?","Green.","Gold.","Muddy brown.","Why do you ask?","Depends on the leaf."),
+  MT_D("I think the hat knows the answer.","Which hat?","What question?","The hat is wise.","My hat says 'work'.","Hats do know things."),
+  MT_D("Don't you feel like an ant sometimes?","All the time.","With a rake.","Ants are productive.","Wait, are we ants?","Only on busy days."),
+  MT_D("I'm planning to name a tree after you.","I'd be honoured!","Name it after lunch.","Which one?","A fruitful tree, please.","How fancy."),
+  MT_D("Tell me a secret the trees told you.","They said you're odd.","They love you.","'Water me.'","Nothing, they're rude.","They hum at night.")],
+ d5:[MT_D("{days}... but who's counting? Me, I am.","We're counting too.","Everyone is, {sup}.","Wise of you.","Relax, it's fine."),
+  MT_D("The wind says hurry. Gently.","Gentle hurry.","We'll hurry.","The wind is bossy.","Understood."),
+  MT_D("Shall we weave {t} faster?","Weave away!","With pleasure.","Faster weaving.","Sounds cosmic."),
+  MT_D("A calm river runs faster near the sea.","We're the river!","Deep, {sup}.","Rowing faster.","Poetic, but ok.")],
+ d3:[MT_D("{days}! The owls are whispering doom!","Owls don't know calendars.","Ignore the owls.","We're working!","Oh dear."),
+  MT_D("Quick, before the moon changes her mind!","It's daytime.","The moon is asleep!","Okay, okay!","We'll hurry."),
+  MT_D("My chakras are in knots!","Take a nap.","Breathe in. Breathe out.","I have tea.","Poor chakras."),
+  MT_D("We must finish {t}, or I become a hermit!","Please don't.","We'll finish!","Can I have your hat?","A hermit? In this forest?")],
+ d1:[MT_D("ONE DAY! The cosmos screams!","Tell it to be quiet!","We're working, cosmos!","Oh no.","We hear you!"),
+  MT_D("Doom! Beautiful, sweeping doom!","Calm down!","Poetic doom!","We'll prevent it!","Please don't cry."),
+  MT_D("I forgot how to breathe!","Inhale! Inhale!","I'll help.","It's easy, {sup}.","Sit down!"),
+  MT_D("Even the owls are panicking!","The owls are fine!","Why the owls?","Owls always panic.","Okay, we hear you.")],
+ today:[MT_D("TODAY! The sun is judging us!","Judge less, help more!","Let's finish!","It's just the sun.","We'll make it."),
+  MT_D("The curtain rises! Everyone to your trees!","Oh, drama!","We're ready!","Break a leg, {sup}.","Break a branch."),
+  MT_D("Time bends away from me!","Hold on to it!","We'll catch it.","Deep breath.","It's just Tuesday!"),
+  MT_D("I feel faint. Dramatically faint.","Sit!","Catch him!","Do you need water?","Fainting is not helping.")],
+ over:[MT_D("The deadline has passed like a ghost.","A scary ghost.","Spooky, {sup}.","Sorry.","Let's haunt it back."),
+  MT_D("Alas, alas, alas.","Alack?","Poor {sup}.","Don't be sad.","We'll fix it, eventually."),
+  MT_D("I'm wearing black today. In mourning.","It suits you.","For {t}?","Dramatic.","We'll make a funeral."),
+  MT_D("What is time but a thief?","A bad one.","A rude thief.","A well-dressed thief.","Stop being deep, {sup}.")],
+ done:[MT_D("The river has reached the sea!","Beautiful!","We're the river!","We did it, {sup}!","Poetry!"),
+  MT_D("Let's name a cloud after {t}.","Which cloud?","That one!","Fluffy.","Great idea."),
+  MT_D("I feel as light as a petal.","So do we!","Flower power!","Float on.","You look it."),
+  MT_D("The trees whispered 'well done'.","They did?","Tell them thanks.","They're sweet.","I heard it too!")]
+},
+w2s:{
+ base:[MT_D("Hi {sup}! What are you thinking about?","Clouds.","The nature of leaves.","Nothing. Everything.","Soup. And time."),
+  MT_D("{sup}, do trees dream?","Of rain.","Of us. Probably.","Of being furniture.","Only Tuesdays."),
+  MT_D("Morning, {sup}. The trees say hi.","And I say hi back.","I hear them!","Lovely. Tell them hi.","They're early today."),
+  MT_D("{sup}, what's {t} about, anyway?","A journey.","Hope, mostly.","A leaf, spiritually.","Yes."),
+  MT_D("Boss, is it nap time yet?","Always nap time.","Time is a nap.","Naps are work.","Not yet. Soon."),
+  MT_D("{sup}, you have a leaf in your hair.","It's decoration.","It's a nature crown.","Leave it.","Thank you, the forest."),
+  MT_D("Nice clipboard, {sup}.","It holds my dreams.","It holds my doodles.","It's a portal.","It's empty. Don't tell anyone."),
+  MT_D("Do you think we'll ever finish all the trees?","The trees never finish.","We're part of the cycle.","Deep.","Tomorrow, maybe."),
+  MT_D("Boss, can I borrow your hat?","It's a magic hat.","It's not for lending.","Only for good thoughts.","Sure. Wear it well."),
+  MT_D("Hey {sup}, you okay?","I'm a cloud today.","Floating.","Mostly. Thank you.","I'm thinking about breadcrumbs."),
+  MT_D("Boss, how's the inner peace?","Under construction.","Like a lake.","Like a lake with a duck.","Delivered by pigeon."),
+  MT_D("{sup}, tell me a riddle.","What has leaves but isn't a book?","What grows but never eats?","A tree. Obviously.","I forgot the riddle.")],
+ d5:[MT_D("Don't worry, {sup}. The trees will help.","Will they?","They're slow.","I trust them.","Their help is cryptic."),
+  MT_D("Shall we speed up, {sup}?","The wind says yes.","If you like.","Gently.","Like a breeze."),
+  MT_D("We'll finish in time, {sup}.","The stars will be pleased.","Cosmically good.","Let's see.","Promise?")],
+ d3:[MT_D("{sup}, you look pale as moonlight.","I feel pale!","Moon-pale.","Don't mention it.","Must be the owls."),
+  MT_D("Breathe, {sup}. Like a tree.","How do trees breathe?","Slowly.","With leaves.","Photosynthetically."),
+  MT_D("We'll do our best, {sup}.","Do better than your best.","Poetic best, please.","The stars hope so.","Bless you.")],
+ d1:[MT_D("Please, {sup}, breathe.","I'm trying!","I forgot how!","It's so hard!","With a paper bag, maybe."),
+  MT_D("We're nearly there, {sup}!","The cosmos is watching!","Nearly is not enough!","Go go go!","I can see it!"),
+  MT_D("Would tea help, {sup}?","Tea! Tea of the gods!","Make it strong.","Yes, yes.","Chamomile!")],
+ today:[MT_D("{sup}, we've got this!","The moment of truth!","Let's go!","Hush, the gods are listening.","Yes!"),
+  MT_D("It's going to be fine, {sup}.","Promise?","Say it three times.","I'll light a candle.","The owls say otherwise."),
+  MT_D("Almost done, {sup}!","The stars are bright today!","The universe is holding its breath.","Hurry!","So close!")],
+ over:[MT_D("I'm sorry, {sup}.","Don't be. The sun rises anyway.","It was fated.","The river runs on.","*sigh*"),
+  MT_D("Cheer up, {sup}.","I try. The clouds disagree.","Maybe tomorrow.","Thank you.","I'll bake a pie. A sad pie."),
+  MT_D("Want to talk, {sup}?","To the trees, maybe.","Only if there's tea.","No. Yes. Maybe.","Let's sit in silence.")],
+ done:[MT_D("Congratulations, {sup}!","The universe smiles!","We did it, together!","Dance with me!","Poetry in motion!"),
+  MT_D("We finished, {sup}!","Yes! The sun is warm today!","The river has met the sea!","Time to name a cloud!","Peace at last."),
+  MT_D("What now, {sup}?","Nap. Dreams. Repeat.","Look at clouds.","Celebrate!","More trees, someday.")]
+},
+ss:[MT_D("Do you ever wonder why we're here?","Frequently.","To supervise trees?","To buy lunch.","No. Yes. Maybe."),
+  MT_D("The wind is talkative today.","It gossips.","What did it say?","I like it.","Ignore it. It lies."),
+  MT_D("I saw a cloud shaped like a deadline.","Which one?","Scary.","Mine looked like a sandwich.","Beautiful."),
+  MT_D("Do you believe in trees?","They believe in me.","I'm a tree-ist.","Yes. Wholeheartedly.","I believe in lunch."),
+  MT_D("Time is a strange fruit.","Poetic.","Bitter?","Sweet when it's over.","I prefer apples."),
+  MT_D("I named a worm after you.","Which one?","Honoured.","What's his name?","How rude."),
+  MT_D("What if deadlines are only suggestions?","Then I'd be late.","Blasphemy.","I like that.","Don't tell the others."),
+  MT_D("Everything is a leaf, in the end.","Even us.","Even my clipboard.","Philosophy before lunch.","Deep, friend.")]
+}
+];
 function mtTrend(pid){
   const today=todayStr(), a=datePlusDays(today,-29), b=datePlusDays(today,-59);
   let recent=0, prev=0;
@@ -13745,9 +14026,12 @@ function mtStartScene(root){
     const r=String(text).replace(/\{sup\}/g,pn||sd.name).replace(/\{days\}/g,c.days).replace(/\{n\}/g,c.n)
       .replace(/\{T\}/g,c.t.charAt(0).toUpperCase()+c.t.slice(1)).replace(/\{t\}/g,c.t).replace(/\{s\}/g,c.s);
     return r.charAt(0).toUpperCase()+r.slice(1); };
-  const supSolo=sd=>{ const st=supCtx(sd).state; const urgent=['d1','d3','today','over','done'].includes(st); const pool=(Math.random()<(urgent?0.1:0.3)?MT_SUP_GEN:MT_SUP_STATE[st]); return subst(fresh(pool),sd); };
+  const supSolo=sd=>{ const st=supCtx(sd).state, P=MT_SUP_PROF[(sd.prof||0)%3].solo; const urgent=['d1','d3','today','over','done'].includes(st); const gen=Math.random()<(urgent?0.1:0.3);
+    const pool=Math.random()<0.88?(gen?P.gen:(P[st]||MT_SUP_STATE[st])):(gen?MT_SUP_GEN:MT_SUP_STATE[st]); return subst(fresh(pool),sd); };
   const tagText=sd=>{ const n=motivationDeadlineDays(sd.date); return sd.name+(sd.done?' (done)':` (${n}d)`); };
-  const stPool=(sd,base,map)=>{ const st=supCtx(sd).state; return (map[st]&&Math.random()<(st==='done'?0.85:0.7))?map[st]:base; };
+  const stPool=(sd,kind,cb,cm)=>{ const st=supCtx(sd).state, P=MT_SUP_PROF[(sd.prof||0)%3][kind], useProf=Math.random()<0.88;
+    if(P[st]&&Math.random()<(st==='done'?0.85:0.7)) return useProf?P[st]:(cm[st]||P[st]);
+    return useProf?P.base:cb; };
   const pickDlg=list=>{ const c=list.filter(p=>!recent.includes(p[0])); const p=(c.length?c:list)[Math.floor(Math.random()*(c.length||list.length))]; recent.push(p[0]); if(recent.length>16) recent.shift(); return p; };
   const speakDlg=(order,dlg)=>{
     let delay=0;
@@ -13760,9 +14044,9 @@ function mtStartScene(root){
     });
   };
   const greetSup=(a,b)=>{
-    if(a.sup&&b.sup) return speakDlg([a,b],pickDlg(MT_SUPSUP));
+    if(a.sup&&b.sup){ const first=Math.random()<0.5?a:b, second=first===a?b:a; return speakDlg([first,second],pickDlg(Math.random()<0.75?MT_SUP_PROF[(first.sup.prof||0)%3].ss:MT_SUPSUP)); }
     const sv=a.sup?a:b, wk=a.sup?b:a;
-    if(Math.random()<0.5) speakDlg([sv,wk],pickDlg(stPool(sv.sup,MT_SUP2W,MT_SUP2W_S))); else speakDlg([wk,sv],pickDlg(stPool(sv.sup,MT_W2SUP,MT_W2SUP_S)));
+    if(Math.random()<0.5) speakDlg([sv,wk],pickDlg(stPool(sv.sup,'s2w',MT_SUP2W,MT_SUP2W_S))); else speakDlg([wk,sv],pickDlg(stPool(sv.sup,'w2s',MT_W2SUP,MT_W2SUP_S)));
   };
   const supTrip=w=>{
     if(!alive(w)) return;
